@@ -1,6 +1,86 @@
 {
-  "generatedAt": 1796113342199,
+  "generatedAt": 1796126575844,
   "albums": [
+    {
+      "id": 23,
+      "name": "资讯充电站·晚间版",
+      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+      "host": "NIO Radio",
+      "episodeCount": 1721,
+      "latestEpisode": {
+        "id": 1100058,
+        "title": "NIO Day 2026报名现已正式开启",
+        "albumId": 23,
+        "albumName": "资讯充电站·晚间版",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+        "host": "NIO Radio",
+        "duration": 450000,
+        "onlineTime": 1796115600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/01/4UnADbv1CtlsXe5K_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 618,
+      "name": "晚高峰赛车",
+      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+      "host": "NIO Radio",
+      "episodeCount": 816,
+      "latestEpisode": {
+        "id": 199993,
+        "title": "深圳特产卖断货！",
+        "albumId": 618,
+        "albumName": "晚高峰赛车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+        "host": "NIO Radio",
+        "duration": 536000,
+        "onlineTime": 1796115600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/29/Q070blmXrQhWI7FF_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 809,
+      "name": "上海天气预报",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+      "host": "NIO Radio",
+      "episodeCount": 147,
+      "latestEpisode": {
+        "id": 1100056,
+        "title": "上海天气预报",
+        "albumId": 809,
+        "albumName": "上海天气预报",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+        "host": "NIO Radio",
+        "duration": 41000,
+        "onlineTime": 1796115600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/01/pnNNczU7BR8oL24C_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 841,
+      "name": "NIO Day 2026 来武汉",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/WRFFeNqG6S8ytli3r5wJH/oYcmVm623K5rKG72TXflH",
+      "host": "NIO Radio",
+      "episodeCount": 1,
+      "latestEpisode": {
+        "id": 1100037,
+        "title": "武汉的清晨，从“过早”开始",
+        "albumId": 841,
+        "albumName": "NIO Day 2026 来武汉",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/WRFFeNqG6S8ytli3r5wJH/oYcmVm623K5rKG72TXflH",
+        "host": "NIO Radio",
+        "duration": 594000,
+        "onlineTime": 1796090400000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/30/viQKx237WFSED0vP_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
     {
       "id": 673,
       "name": "声动早咖啡",
@@ -620,66 +700,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/30/z8QeHeVKyHEsAkpZ_AAC_192_1.m4a"
       },
       "category": "kids"
-    },
-    {
-      "id": 23,
-      "name": "资讯充电站·晚间版",
-      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-      "host": "NIO Radio",
-      "episodeCount": 1720,
-      "latestEpisode": {
-        "id": 1100025,
-        "title": "优必选发布新一代人形机器人",
-        "albumId": 23,
-        "albumName": "资讯充电站·晚间版",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-        "host": "NIO Radio",
-        "duration": 390000,
-        "onlineTime": 1796029200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/30/JuDL4QZkW1mcwlHZ_AAC_192_1.m4a"
-      },
-      "category": "news"
-    },
-    {
-      "id": 618,
-      "name": "晚高峰赛车",
-      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-      "host": "NIO Radio",
-      "episodeCount": 815,
-      "latestEpisode": {
-        "id": 199992,
-        "title": "楚服撞和服？",
-        "albumId": 618,
-        "albumName": "晚高峰赛车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-        "host": "NIO Radio",
-        "duration": 737000,
-        "onlineTime": 1796029200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/29/S1aS4gSFervx45B9_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 809,
-      "name": "上海天气预报",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-      "host": "NIO Radio",
-      "episodeCount": 146,
-      "latestEpisode": {
-        "id": 1100028,
-        "title": "上海天气预报",
-        "albumId": 809,
-        "albumName": "上海天气预报",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-        "host": "NIO Radio",
-        "duration": 35000,
-        "onlineTime": 1796029200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/30/l6JTgOCUst8KqcVB_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 64,
