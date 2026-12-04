@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1796407886502,
+  "generatedAt": 1796410258794,
   "albums": [
     {
       "id": 5,
@@ -102,6 +102,26 @@
       "category": "audio"
     },
     {
+      "id": 328,
+      "name": "啤酒事务局",
+      "description": "NIO Radio Podcast：发现不一样的啤酒，一起为生活干杯！",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/9/3/b2473607-eb51-4d94-a70d-b2988dffd826.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 173,
+      "latestEpisode": {
+        "id": 1100200,
+        "title": "去英国酿一款乌龙茶ESB（烈性苦啤）",
+        "albumId": 328,
+        "albumName": "啤酒事务局",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/9/3/b2473607-eb51-4d94-a70d-b2988dffd826.jpg",
+        "host": "NIO Radio",
+        "duration": 4188000,
+        "onlineTime": 1796400000000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/05/Bwt2wKIQPgwnHpH2_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
       "id": 651,
       "name": "音蔚有你",
       "description": "想念里的收音机，音乐里的加油站。一切因为有你。",
@@ -180,6 +200,26 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/30/jvJjoTsJkEkyqd6u_AAC_192_1.m4a"
       },
       "category": "news"
+    },
+    {
+      "id": 804,
+      "name": "嘎嘎杂货铺",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/7FKc7WR9ut_3Q44zxQmZv/tT4XXybvcBNZo9wssCCPT",
+      "host": "NIO Radio",
+      "episodeCount": 70,
+      "latestEpisode": {
+        "id": 1100201,
+        "title": "钻石恒久远，友情价更高。聊聊：我们的友情",
+        "albumId": 804,
+        "albumName": "嘎嘎杂货铺",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/7FKc7WR9ut_3Q44zxQmZv/tT4XXybvcBNZo9wssCCPT",
+        "host": "NIO Radio",
+        "duration": 3761000,
+        "onlineTime": 1796400000000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/05/U2zv1ctznIj2J1Fi_AAC_192_1.m4a"
+      },
+      "category": null
     },
     {
       "id": 820,
@@ -2582,26 +2622,6 @@
       "category": null
     },
     {
-      "id": 804,
-      "name": "嘎嘎杂货铺",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/7FKc7WR9ut_3Q44zxQmZv/tT4XXybvcBNZo9wssCCPT",
-      "host": "NIO Radio",
-      "episodeCount": 69,
-      "latestEpisode": {
-        "id": 199984,
-        "title": "盼望着，盼望着，春天来了！聊聊：期待",
-        "albumId": 804,
-        "albumName": "嘎嘎杂货铺",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/7FKc7WR9ut_3Q44zxQmZv/tT4XXybvcBNZo9wssCCPT",
-        "host": "NIO Radio",
-        "duration": 3769000,
-        "onlineTime": 1795795200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/28/QGF4E215nxVQhucC_AAC_192_1.m4a"
-      },
-      "category": null
-    },
-    {
       "id": 838,
       "name": "乐道生活家",
       "description": "",
@@ -3100,26 +3120,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/07/Dc2y5KaT1toZzilE_AAC_192_1.m4a"
       },
       "category": "audio"
-    },
-    {
-      "id": 328,
-      "name": "啤酒事务局",
-      "description": "NIO Radio Podcast：发现不一样的啤酒，一起为生活干杯！",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/9/3/b2473607-eb51-4d94-a70d-b2988dffd826.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 172,
-      "latestEpisode": {
-        "id": 199329,
-        "title": "我去山里采集野生中国酒花",
-        "albumId": 328,
-        "albumName": "啤酒事务局",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/9/3/b2473607-eb51-4d94-a70d-b2988dffd826.jpg",
-        "host": "NIO Radio",
-        "duration": 2925000,
-        "onlineTime": 1793808000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/04/9dTLFoIWZtxD0S3s_AAC_192_1.m4a"
-      },
-      "category": "car"
     },
     {
       "id": 664,
