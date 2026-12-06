@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1796578798339,
+  "generatedAt": 1796601511619,
   "albums": [
+    {
+      "id": 673,
+      "name": "声动早咖啡",
+      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+      "host": "NIO Radio",
+      "episodeCount": 580,
+      "latestEpisode": {
+        "id": 1100230,
+        "title": "明星扎堆打卡「海外版豆瓣」，Letterboxd 如何从老牌影评网站中突围？",
+        "albumId": 673,
+        "albumName": "声动早咖啡",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+        "host": "NIO Radio",
+        "duration": 1017000,
+        "onlineTime": 1796598000000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/06/DTNwl28MPTQPCbmH_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -1020,26 +1040,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/04/fo6Sd0F1pwBj5vUY_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 673,
-      "name": "声动早咖啡",
-      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-      "host": "NIO Radio",
-      "episodeCount": 579,
-      "latestEpisode": {
-        "id": 1100172,
-        "title": "咖啡豆｜驾校纷纷降价招生，为何等不来更多学员？",
-        "albumId": 673,
-        "albumName": "声动早咖啡",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-        "host": "NIO Radio",
-        "duration": 889000,
-        "onlineTime": 1796338800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/03/gqoG66gHNeBZ5FVe_AAC_192_1.m4a"
-      },
-      "category": "business"
     },
     {
       "id": 68,
