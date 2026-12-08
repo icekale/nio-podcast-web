@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1796764177054,
+  "generatedAt": 1796773780117,
   "albums": [
+    {
+      "id": 673,
+      "name": "声动早咖啡",
+      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+      "host": "NIO Radio",
+      "episodeCount": 582,
+      "latestEpisode": {
+        "id": 1100289,
+        "title": "美妆集合店成「韩国必逛」，Olive Young 为何能吸引全球消费者？",
+        "albumId": 673,
+        "albumName": "声动早咖啡",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+        "host": "NIO Radio",
+        "duration": 989000,
+        "onlineTime": 1796770800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/08/ds4CLE0trfGdS81R_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -640,26 +660,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/08/e0XPdd2uaKC5w33Z_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 673,
-      "name": "声动早咖啡",
-      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-      "host": "NIO Radio",
-      "episodeCount": 581,
-      "latestEpisode": {
-        "id": 1100258,
-        "title": "国内烤串门店大幅增长，耐克与上海马拉松续约五年",
-        "albumId": 673,
-        "albumName": "声动早咖啡",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-        "host": "NIO Radio",
-        "duration": 629000,
-        "onlineTime": 1796684400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/07/9WBd8MJzjZQt19ih_AAC_192_1.m4a"
-      },
-      "category": "business"
     },
     {
       "id": 63,
