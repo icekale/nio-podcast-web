@@ -1,6 +1,106 @@
 {
-  "generatedAt": 1796955655725,
+  "generatedAt": 1796991288176,
   "albums": [
+    {
+      "id": 23,
+      "name": "资讯充电站·晚间版",
+      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+      "host": "NIO Radio",
+      "episodeCount": 1729,
+      "latestEpisode": {
+        "id": 1100379,
+        "title": "萧敬腾携手NIO Day 2026，12月19日武汉开唱",
+        "albumId": 23,
+        "albumName": "资讯充电站·晚间版",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+        "host": "NIO Radio",
+        "duration": 435000,
+        "onlineTime": 1796979600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/11/WdHqBspVP210GvZ3_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 120,
+      "name": "蔚来直通车",
+      "description": "网罗蔚来资讯，乐享愉悦生活，最热门最有趣的社区热点都在这里！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/zaYoLKKQcKKNVP6Yo_4rp/L7Uv4rZpoIuB22AEnLJzE",
+      "host": "NIO Radio",
+      "episodeCount": 1260,
+      "latestEpisode": {
+        "id": 1100378,
+        "title": "雪山金光映江面，南迦巴瓦的冬日限定",
+        "albumId": 120,
+        "albumName": "蔚来直通车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/zaYoLKKQcKKNVP6Yo_4rp/L7Uv4rZpoIuB22AEnLJzE",
+        "host": "NIO Radio",
+        "duration": 504000,
+        "onlineTime": 1796979600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/11/ZQOzvnpFz6WHABHy_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 547,
+      "name": "Weekend Dance",
+      "description": "电音浪潮来袭，一起迎接周末的第一场派对！",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
+      "host": "NIO Radio",
+      "episodeCount": 407,
+      "latestEpisode": {
+        "id": 1100380,
+        "title": "Lucas&Steve特辑",
+        "albumId": 547,
+        "albumName": "Weekend Dance",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
+        "host": "NIO Radio",
+        "duration": 2793000,
+        "onlineTime": 1796979600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/11/Z9nlfxbqEgXtZivG_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 618,
+      "name": "晚高峰赛车",
+      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+      "host": "NIO Radio",
+      "episodeCount": 824,
+      "latestEpisode": {
+        "id": 1100213,
+        "title": "梭哈哥的终局",
+        "albumId": 618,
+        "albumName": "晚高峰赛车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+        "host": "NIO Radio",
+        "duration": 556000,
+        "onlineTime": 1796979600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/06/mE3SZz2kPr04eVZ9_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 809,
+      "name": "上海天气预报",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+      "host": "NIO Radio",
+      "episodeCount": 155,
+      "latestEpisode": {
+        "id": 1100374,
+        "title": "上海天气预报",
+        "albumId": 809,
+        "albumName": "上海天气预报",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+        "host": "NIO Radio",
+        "duration": 43000,
+        "onlineTime": 1796979600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/11/tlmx2N9AquxNkVta_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
     {
       "id": 673,
       "name": "声动早咖啡",
@@ -840,66 +940,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/49b3cF1wvVGY7nO6_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 23,
-      "name": "资讯充电站·晚间版",
-      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-      "host": "NIO Radio",
-      "episodeCount": 1728,
-      "latestEpisode": {
-        "id": 1100340,
-        "title": "黄仁勋年薪降至1美元",
-        "albumId": 23,
-        "albumName": "资讯充电站·晚间版",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-        "host": "NIO Radio",
-        "duration": 397000,
-        "onlineTime": 1796893200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/NjBqY18Kg0l13CbW_AAC_192_1.m4a"
-      },
-      "category": "news"
-    },
-    {
-      "id": 618,
-      "name": "晚高峰赛车",
-      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-      "host": "NIO Radio",
-      "episodeCount": 823,
-      "latestEpisode": {
-        "id": 1100212,
-        "title": "迟到五年的挖机",
-        "albumId": 618,
-        "albumName": "晚高峰赛车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-        "host": "NIO Radio",
-        "duration": 465000,
-        "onlineTime": 1796893200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/06/9YKR5B1gY71Rf30a_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 809,
-      "name": "上海天气预报",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-      "host": "NIO Radio",
-      "episodeCount": 154,
-      "latestEpisode": {
-        "id": 1100335,
-        "title": "上海天气预报",
-        "albumId": 809,
-        "albumName": "上海天气预报",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-        "host": "NIO Radio",
-        "duration": 40000,
-        "onlineTime": 1796893200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/BBQly7ZqsRAp6b3L_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 121,
@@ -2107,7 +2147,7 @@
       "description": "",
       "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/18/8528e2f2-36bb-431c-bc32-8af10407a4ca.jpg",
       "host": "NIO Radio",
-      "episodeCount": 387,
+      "episodeCount": 386,
       "latestEpisode": {
         "id": 176845,
         "title": "边走边唱，如诗如歌",
@@ -2147,7 +2187,7 @@
       "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！每日更新！",
       "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/bMGHa8RRbtqGGqfo8tmOn/5wm5HPc5scQ3dyGzkXiRu",
       "host": "NIO Radio",
-      "episodeCount": 243,
+      "episodeCount": 242,
       "latestEpisode": {
         "id": 190971,
         "title": "陈奕迅冬日歌单 Vol.4",
@@ -2200,26 +2240,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/05/46PxjlGZFvpQGfps_AAC_192_1.m4a"
       },
       "category": "lifestyle"
-    },
-    {
-      "id": 547,
-      "name": "Weekend Dance",
-      "description": "电音浪潮来袭，一起迎接周末的第一场派对！",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
-      "host": "NIO Radio",
-      "episodeCount": 406,
-      "latestEpisode": {
-        "id": 1100193,
-        "title": "NIORadio八周年｜Yotto",
-        "albumId": 547,
-        "albumName": "Weekend Dance",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
-        "host": "NIO Radio",
-        "duration": 2838000,
-        "onlineTime": 1796461200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/04/lbK4PYP630arQU5a_AAC_192_1.m4a"
-      },
-      "category": "audio"
     },
     {
       "id": 22,
@@ -2378,26 +2398,6 @@
         "duration": 448000,
         "onlineTime": 1796400000000,
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/04/HGbS75nLknLWWupT_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 120,
-      "name": "蔚来直通车",
-      "description": "网罗蔚来资讯，乐享愉悦生活，最热门最有趣的社区热点都在这里！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/zaYoLKKQcKKNVP6Yo_4rp/L7Uv4rZpoIuB22AEnLJzE",
-      "host": "NIO Radio",
-      "episodeCount": 1259,
-      "latestEpisode": {
-        "id": 1100191,
-        "title": "一路向北，赴一场冬雪之约",
-        "albumId": 120,
-        "albumName": "蔚来直通车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/zaYoLKKQcKKNVP6Yo_4rp/L7Uv4rZpoIuB22AEnLJzE",
-        "host": "NIO Radio",
-        "duration": 558000,
-        "onlineTime": 1796374800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/04/u316WyiRk3Cjc4Mw_AAC_192_1.m4a"
       },
       "category": "car"
     },
