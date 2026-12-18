@@ -1,6 +1,86 @@
 {
-  "generatedAt": 1797608223455,
+  "generatedAt": 1797610048693,
   "albums": [
+    {
+      "id": 5,
+      "name": "资讯充电站·早间版",
+      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
+      "host": "NIO Radio",
+      "episodeCount": 2234,
+      "latestEpisode": {
+        "id": 1100592,
+        "title": "灵心巧手发布具身智能体DexRUA",
+        "albumId": 5,
+        "albumName": "资讯充电站·早间版",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
+        "host": "NIO Radio",
+        "duration": 384000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/9kLl7m5iFUnn1sQX_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 762,
+      "name": "我是探险家",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/UYfC956YI5b5qIQzzQse7/PH1bp9PVYSrHOLoecWpm9",
+      "host": "NIO Radio",
+      "episodeCount": 76,
+      "latestEpisode": {
+        "id": 1100281,
+        "title": "NO作NO die第二季 《洪水与雪崩  两起户外多人遇难惨剧》",
+        "albumId": 762,
+        "albumName": "我是探险家",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/UYfC956YI5b5qIQzzQse7/PH1bp9PVYSrHOLoecWpm9",
+        "host": "NIO Radio",
+        "duration": 1492000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/08/WF49QbKH9iThf1bP_AAC_192_1.m4a"
+      },
+      "category": "lifestyle"
+    },
+    {
+      "id": 789,
+      "name": "城市频道精选",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
+      "host": "NIO Radio",
+      "episodeCount": 174,
+      "latestEpisode": {
+        "id": 1100480,
+        "title": "法律聊天室丨车位“缩水”怎么办？",
+        "albumId": 789,
+        "albumName": "城市频道精选",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
+        "host": "NIO Radio",
+        "duration": 374000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/tRhJR60wzctAsIXc_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 803,
+      "name": "福利情报局",
+      "description": "不只是创业，更是人生选择！NIO Radio与福利合伙人联袂呈现栏目",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZkoYdbmka7NmFGt-dLJn1/misJLFwS-rAuwScsvdAV_",
+      "host": "NIO Radio",
+      "episodeCount": 19,
+      "latestEpisode": {
+        "id": 1100442,
+        "title": "在南方开雪场，一个多亿的投资账本怎么算？",
+        "albumId": 803,
+        "albumName": "福利情报局",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZkoYdbmka7NmFGt-dLJn1/misJLFwS-rAuwScsvdAV_",
+        "host": "NIO Radio",
+        "duration": 1706000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/rNC8SmelYp8hi2sQ_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
     {
       "id": 23,
       "name": "资讯充电站·晚间版",
@@ -120,26 +200,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/wqpOlkz07uIpyKwS_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 5,
-      "name": "资讯充电站·早间版",
-      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
-      "host": "NIO Radio",
-      "episodeCount": 2233,
-      "latestEpisode": {
-        "id": 1100559,
-        "title": "NIO Day 2026 行前提醒",
-        "albumId": 5,
-        "albumName": "资讯充电站·早间版",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
-        "host": "NIO Radio",
-        "duration": 485000,
-        "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/jEhGpVgkMV54jiSo_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 11,
@@ -1120,26 +1180,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/16/MUpx75iNAFQWN5g2_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 789,
-      "name": "城市频道精选",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
-      "host": "NIO Radio",
-      "episodeCount": 173,
-      "latestEpisode": {
-        "id": 1100465,
-        "title": "那个少年，蔚二代心中的家庭与爱",
-        "albumId": 789,
-        "albumName": "城市频道精选",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
-        "host": "NIO Radio",
-        "duration": 2039000,
-        "onlineTime": 1797436800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/q1vOK012M8Au8Li0_AAC_192_1.m4a"
-      },
-      "category": "kids"
     },
     {
       "id": 794,
@@ -2342,26 +2382,6 @@
       "category": "kids"
     },
     {
-      "id": 762,
-      "name": "我是探险家",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/UYfC956YI5b5qIQzzQse7/PH1bp9PVYSrHOLoecWpm9",
-      "host": "NIO Radio",
-      "episodeCount": 75,
-      "latestEpisode": {
-        "id": 1100057,
-        "title": "NO作NO die第二季 《毒刺之王-期密特》",
-        "albumId": 762,
-        "albumName": "我是探险家",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/UYfC956YI5b5qIQzzQse7/PH1bp9PVYSrHOLoecWpm9",
-        "host": "NIO Radio",
-        "duration": 1241000,
-        "onlineTime": 1797004800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/01/oPVhdrekKda9zIBH_AAC_192_1.m4a"
-      },
-      "category": "lifestyle"
-    },
-    {
       "id": 808,
       "name": "红蓝新声",
       "description": "",
@@ -3080,26 +3100,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/17/tQXGj7OMgAv11aDq_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 803,
-      "name": "福利情报局",
-      "description": "不只是创业，更是人生选择！NIO Radio与福利合伙人联袂呈现栏目",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZkoYdbmka7NmFGt-dLJn1/misJLFwS-rAuwScsvdAV_",
-      "host": "NIO Radio",
-      "episodeCount": 18,
-      "latestEpisode": {
-        "id": 199440,
-        "title": "从文化地标到二人公司：一个文艺青年的扩张与撤退",
-        "albumId": 803,
-        "albumName": "福利情报局",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZkoYdbmka7NmFGt-dLJn1/misJLFwS-rAuwScsvdAV_",
-        "host": "NIO Radio",
-        "duration": 1667000,
-        "onlineTime": 1794585600000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/09/5lKlou9r7Z05xVrf_AAC_192_1.m4a"
-      },
-      "category": "car"
     },
     {
       "id": 670,
