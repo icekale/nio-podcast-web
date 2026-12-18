@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1797613731502,
+  "generatedAt": 1797616525338,
   "albums": [
     {
       "id": 5,
@@ -20,6 +20,46 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/9kLl7m5iFUnn1sQX_AAC_192_1.m4a"
       },
       "category": "news"
+    },
+    {
+      "id": 41,
+      "name": "乐行记·精选",
+      "description": "",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/7/29/21df3f29-247c-4260-b66b-0fa43ac2b889.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 531,
+      "latestEpisode": {
+        "id": 119141,
+        "title": "假期场景·Party",
+        "albumId": 41,
+        "albumName": "乐行记·精选",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/7/29/21df3f29-247c-4260-b66b-0fa43ac2b889.jpg",
+        "host": "NIO Radio",
+        "duration": 1930000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-app.nio.com/NIORadio/2022/2/3/9cd87b8c-e9a9-4360-9dcd-b08d2498ad67_AAC_192.aac"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 307,
+      "name": "华语乐动听·精选",
+      "description": "",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/18/8528e2f2-36bb-431c-bc32-8af10407a4ca.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 387,
+      "latestEpisode": {
+        "id": 128750,
+        "title": "华丽的声音萧敬腾",
+        "albumId": 307,
+        "albumName": "华语乐动听·精选",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/18/8528e2f2-36bb-431c-bc32-8af10407a4ca.jpg",
+        "host": "NIO Radio",
+        "duration": 2129000,
+        "onlineTime": 1797609600000,
+        "audioUrl": "https://cdn-app.nio.com/NIORadio/2022/7/21/fc52d2e1-39c7-4ced-84ab-f8b574f4a08c_AAC_192.aac"
+      },
+      "category": "audio"
     },
     {
       "id": 662,
@@ -2162,26 +2202,6 @@
       "category": "kids"
     },
     {
-      "id": 41,
-      "name": "乐行记·精选",
-      "description": "",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/7/29/21df3f29-247c-4260-b66b-0fa43ac2b889.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 531,
-      "latestEpisode": {
-        "id": 161455,
-        "title": "Eva Cassidy",
-        "albumId": 41,
-        "albumName": "乐行记·精选",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/7/29/21df3f29-247c-4260-b66b-0fa43ac2b889.jpg",
-        "host": "NIO Radio",
-        "duration": 2356000,
-        "onlineTime": 1797091200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2023/11/02/wtBrjN5eO4nJIq4p_AAC_192.m4a"
-      },
-      "category": "audio"
-    },
-    {
       "id": 56,
       "name": "蔚来牛人 · 席安的古典乐",
       "description": "跟随国家大剧院演奏家、北京车主@席安，一起领略古典乐的魅力",
@@ -2200,26 +2220,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/12/zY052vJpsI6e0gTM_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 307,
-      "name": "华语乐动听·精选",
-      "description": "",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/18/8528e2f2-36bb-431c-bc32-8af10407a4ca.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 388,
-      "latestEpisode": {
-        "id": 128167,
-        "title": "做自己的光，带着爱前进",
-        "albumId": 307,
-        "albumName": "华语乐动听·精选",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/18/8528e2f2-36bb-431c-bc32-8af10407a4ca.jpg",
-        "host": "NIO Radio",
-        "duration": 1914000,
-        "onlineTime": 1797091200000,
-        "audioUrl": "https://cdn-app.nio.com/NIORadio/2022/7/12/ab729e3e-31d3-4a14-9cc1-12dc4a56d39f_AAC_192.aac"
-      },
-      "category": "audio"
     },
     {
       "id": 539,
