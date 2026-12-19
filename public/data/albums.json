@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1797625462335,
+  "generatedAt": 1797691970217,
   "albums": [
+    {
+      "id": 547,
+      "name": "Weekend Dance",
+      "description": "电音浪潮来袭，一起迎接周末的第一场派对！",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
+      "host": "NIO Radio",
+      "episodeCount": 410,
+      "latestEpisode": {
+        "id": 1100571,
+        "title": "Hardwell跨年预热",
+        "albumId": 547,
+        "albumName": "Weekend Dance",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
+        "host": "NIO Radio",
+        "duration": 2800000,
+        "onlineTime": 1797670800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/AO1cTPXWmBh3MeUN_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -30,7 +50,7 @@
       "episodeCount": 332,
       "latestEpisode": {
         "id": 1100598,
-        "title": "武汉樱花盛开的精品咖啡小馆",
+        "title": "【精选】武汉樱花盛开的精品咖啡小馆",
         "albumId": 22,
         "albumName": "蔚来牛人 · 咖啡旅神",
         "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/20/1fcfb2b8-b7c5-4a7a-8e32-393d01e41fab.jpg",
@@ -340,26 +360,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/ghACfVU8ra9KDcaj_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 547,
-      "name": "Weekend Dance",
-      "description": "电音浪潮来袭，一起迎接周末的第一场派对！",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
-      "host": "NIO Radio",
-      "episodeCount": 409,
-      "latestEpisode": {
-        "id": 1100570,
-        "title": "ArminVanBuuren跨年祝福来啦",
-        "albumId": 547,
-        "albumName": "Weekend Dance",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/3/9/5f6d3ec5-3abc-479d-abfc-225eb0bb6221.png",
-        "host": "NIO Radio",
-        "duration": 2739000,
-        "onlineTime": 1797584400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/7H0uWea8dydIhVSD_AAC_192_1.m4a"
-      },
-      "category": "audio"
     },
     {
       "id": 618,
