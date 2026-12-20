@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1797787914439,
+  "generatedAt": 1797796304455,
   "albums": [
     {
       "id": 5,
@@ -20,6 +20,46 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/jFH5PNzUNlWoBlOy_AAC_192_1.m4a"
       },
       "category": "news"
+    },
+    {
+      "id": 11,
+      "name": "乐行记",
+      "description": "在匆忙的工作日，让我们换一种方式听音乐，打造你在路上的BGM",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
+      "host": "NIO Radio",
+      "episodeCount": 2035,
+      "latestEpisode": {
+        "id": 1100621,
+        "title": "Bodypump BGM｜Juno哥",
+        "albumId": 11,
+        "albumName": "乐行记",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
+        "host": "NIO Radio",
+        "duration": 1485000,
+        "onlineTime": 1797782400000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/a7x2aqInLiXkWK3z_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 18,
+      "name": "塞萌不塞车",
+      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+      "host": "NIO Radio",
+      "episodeCount": 2405,
+      "latestEpisode": {
+        "id": 1100620,
+        "title": "音乐IP的行业联名",
+        "albumId": 18,
+        "albumName": "塞萌不塞车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+        "host": "NIO Radio",
+        "duration": 1007000,
+        "onlineTime": 1797782400000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/K8nm0zmPt3ImzoEM_AAC_192_1.m4a"
+      },
+      "category": "audio"
     },
     {
       "id": 30,
@@ -200,6 +240,26 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/pgk0xWBcP2orqoQJ_AAC_192_1.m4a"
       },
       "category": "car"
+    },
+    {
+      "id": 306,
+      "name": "华语乐动听",
+      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+      "host": "NIO Radio",
+      "episodeCount": 1475,
+      "latestEpisode": {
+        "id": 1100619,
+        "title": "2026年度报告 Vol.1",
+        "albumId": 306,
+        "albumName": "华语乐动听",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+        "host": "NIO Radio",
+        "duration": 2031000,
+        "onlineTime": 1797782400000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/ZQMaNXSinMa55c9A_AAC_192_1.m4a"
+      },
+      "category": "audio"
     },
     {
       "id": 419,
@@ -962,46 +1022,6 @@
       "category": "business"
     },
     {
-      "id": 11,
-      "name": "乐行记",
-      "description": "在匆忙的工作日，让我们换一种方式听音乐，打造你在路上的BGM",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
-      "host": "NIO Radio",
-      "episodeCount": 2034,
-      "latestEpisode": {
-        "id": 1100568,
-        "title": "Night Ride Home Vol.20·Foxm的歌单",
-        "albumId": 11,
-        "albumName": "乐行记",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
-        "host": "NIO Radio",
-        "duration": 2173000,
-        "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/robCUJQsB6oCYRJ6_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
-      "id": 18,
-      "name": "塞萌不塞车",
-      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-      "host": "NIO Radio",
-      "episodeCount": 2404,
-      "latestEpisode": {
-        "id": 1100573,
-        "title": "NIO DAY表演嘉宾回顾",
-        "albumId": 18,
-        "albumName": "塞萌不塞车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-        "host": "NIO Radio",
-        "duration": 1330000,
-        "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/xA7xli7ZKA2C8nBi_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
       "id": 68,
       "name": "合肥城市资讯",
       "description": "本地新闻，牛屋活动，这里是合肥的城市资讯",
@@ -1140,26 +1160,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/16/otnXcZmOSYCk0JtC_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 306,
-      "name": "华语乐动听",
-      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-      "host": "NIO Radio",
-      "episodeCount": 1474,
-      "latestEpisode": {
-        "id": 1100569,
-        "title": "武汉的声音地图",
-        "albumId": 306,
-        "albumName": "华语乐动听",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-        "host": "NIO Radio",
-        "duration": 2144000,
-        "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/Tz19DPvld7VuWq4R_AAC_192_1.m4a"
-      },
-      "category": "audio"
     },
     {
       "id": 311,
