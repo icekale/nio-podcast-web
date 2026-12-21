@@ -1,6 +1,546 @@
 {
-  "generatedAt": 1797820225750,
+  "generatedAt": 1797878315667,
   "albums": [
+    {
+      "id": 5,
+      "name": "资讯充电站·早间版",
+      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
+      "host": "NIO Radio",
+      "episodeCount": 2236,
+      "latestEpisode": {
+        "id": 1100638,
+        "title": "三星电子外资持股比例创17年新低",
+        "albumId": 5,
+        "albumName": "资讯充电站·早间版",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
+        "host": "NIO Radio",
+        "duration": 527000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/Dsn7460ssFc4pDG5_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 11,
+      "name": "乐行记",
+      "description": "在匆忙的工作日，让我们换一种方式听音乐，打造你在路上的BGM",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
+      "host": "NIO Radio",
+      "episodeCount": 2036,
+      "latestEpisode": {
+        "id": 1100649,
+        "title": "冬至听FKJ",
+        "albumId": 11,
+        "albumName": "乐行记",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
+        "host": "NIO Radio",
+        "duration": 3006000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/gn6MWfwwi2c6TDPt_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 18,
+      "name": "塞萌不塞车",
+      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+      "host": "NIO Radio",
+      "episodeCount": 2406,
+      "latestEpisode": {
+        "id": 1100647,
+        "title": "刘德华的B面歌 Vol.2",
+        "albumId": 18,
+        "albumName": "塞萌不塞车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+        "host": "NIO Radio",
+        "duration": 1248000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/1PWwu8c7r9KfRFpQ_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 30,
+      "name": "前方加速度",
+      "description": "用最欢乐的方式开启每一天，「前方加速度」用最新鲜的新闻段子活跃每一段上班路，解读每日的新闻热点",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/foBkI_hWwHE3t0X2L9vdx/XxMfy5FxM_CJ-yrZ6-hGp",
+      "host": "NIO Radio",
+      "episodeCount": 1854,
+      "latestEpisode": {
+        "id": 1100523,
+        "title": "身体总是最真诚",
+        "albumId": 30,
+        "albumName": "前方加速度",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/foBkI_hWwHE3t0X2L9vdx/XxMfy5FxM_CJ-yrZ6-hGp",
+        "host": "NIO Radio",
+        "duration": 776000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/16/UdK0VBEwn9Sug9uh_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 63,
+      "name": "上海城市资讯",
+      "description": "本地新闻，车主活动，这里是上海的城市资讯",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/0bdf6886-d6d2-4393-80d1-eaab51bcb9c5.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 1392,
+      "latestEpisode": {
+        "id": 1100636,
+        "title": "杨浦明年再增小月龄托班10个",
+        "albumId": 63,
+        "albumName": "上海城市资讯",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/0bdf6886-d6d2-4393-80d1-eaab51bcb9c5.jpg",
+        "host": "NIO Radio",
+        "duration": 384000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/wd6sL4usJHMv6oqf_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 74,
+      "name": "杭州城市资讯",
+      "description": "本地新闻，牛屋活动，这里是杭州城市资讯",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/a95c6306-dea3-4fc7-b139-f923933b931d.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 1526,
+      "latestEpisode": {
+        "id": 1100634,
+        "title": "浙江最大载人航天主题场馆开馆",
+        "albumId": 74,
+        "albumName": "杭州城市资讯",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/a95c6306-dea3-4fc7-b139-f923933b931d.jpg",
+        "host": "NIO Radio",
+        "duration": 300000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/lL3WQtszwUngAjMn_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 97,
+      "name": "成都城市资讯",
+      "description": "本地新闻，牛屋活动，这里是成都的城市资讯",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/be255d52-89ad-4d3e-8635-4a912d45f0d8.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 1449,
+      "latestEpisode": {
+        "id": 1100630,
+        "title": "四川省大中小学科技教育联盟在蓉成立",
+        "albumId": 97,
+        "albumName": "成都城市资讯",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/be255d52-89ad-4d3e-8635-4a912d45f0d8.jpg",
+        "host": "NIO Radio",
+        "duration": 239000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/jDSQuvs3OIBkx7M8_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 103,
+      "name": "长沙城市频道",
+      "description": "浏阳河声声不息，橘子洲勇立潮头，不改的是乡音，不变的是湘情，这里是长沙城市频道！",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/20/b3759839-aff1-42da-a8c6-3bbb935f8782.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 1182,
+      "latestEpisode": {
+        "id": 1100637,
+        "title": "星城之声丨城市里的旧时光",
+        "albumId": 103,
+        "albumName": "长沙城市频道",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/20/b3759839-aff1-42da-a8c6-3bbb935f8782.jpg",
+        "host": "NIO Radio",
+        "duration": 608000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/bBhOuQZ4rRvFUOWJ_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 129,
+      "name": "蔚爱而歌",
+      "description": "人生海海，在旋律中说爱，这里是蔚来车主的专属点歌台。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/GZFqrNACCso5VZZWTM-Dt/_N-Vc1mdJX2XFLh7oLqiH",
+      "host": "NIO Radio",
+      "episodeCount": 280,
+      "latestEpisode": {
+        "id": 1100627,
+        "title": "冬至的BGM，比饺子来得更准时",
+        "albumId": 129,
+        "albumName": "蔚爱而歌",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/GZFqrNACCso5VZZWTM-Dt/_N-Vc1mdJX2XFLh7oLqiH",
+        "host": "NIO Radio",
+        "duration": 1435000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/FpwgAr8FhYNIvsVK_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 306,
+      "name": "华语乐动听",
+      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+      "host": "NIO Radio",
+      "episodeCount": 1476,
+      "latestEpisode": {
+        "id": 1100648,
+        "title": "2026年度报告 Vol.2",
+        "albumId": 306,
+        "albumName": "华语乐动听",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+        "host": "NIO Radio",
+        "duration": 1955000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/chb6mdmjINeAvxJ8_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 484,
+      "name": "硅谷101",
+      "description": "这是一档分享当下最新鲜的技术、知识与思想的科技播客",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2022/9/19/a7587b97-680c-4191-b9ab-c85ebfb34077.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 189,
+      "latestEpisode": {
+        "id": 1100642,
+        "title": "AI十倍速的一周：聊聊Skydive、Astra6.3和被吃掉的垂直模型",
+        "albumId": 484,
+        "albumName": "硅谷101",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2022/9/19/a7587b97-680c-4191-b9ab-c85ebfb34077.jpg",
+        "host": "NIO Radio",
+        "duration": 5457000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/ePcyrn4eZvwlu8oQ_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
+    {
+      "id": 516,
+      "name": "合肥城市频道",
+      "description": "泸州烟火气，笔墨纸砚戏，这里是NIO Radio合肥城市频道！",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/1/19/1a4e1ff2-5ae1-4f91-b913-40061c03fe02.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 101,
+      "latestEpisode": {
+        "id": 1100626,
+        "title": "听见蔚蓝｜冬至听雪 天冷就回来",
+        "albumId": 516,
+        "albumName": "合肥城市频道",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/1/19/1a4e1ff2-5ae1-4f91-b913-40061c03fe02.jpg",
+        "host": "NIO Radio",
+        "duration": 647000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/LpNeJRi67wqWPf3y_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 541,
+      "name": "商业就是这样",
+      "description": "用简单易懂的语言解读商业现象，每周一期。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/aM_uR67je99OBU07_gWtf/QLBM_hUpo0juRQkEUHbds",
+      "host": "NIO Radio",
+      "episodeCount": 245,
+      "latestEpisode": {
+        "id": 1100640,
+        "title": "商业小样|A股为什么有午休？",
+        "albumId": 541,
+        "albumName": "商业就是这样",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/aM_uR67je99OBU07_gWtf/QLBM_hUpo0juRQkEUHbds",
+        "host": "NIO Radio",
+        "duration": 727000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/8viN4Ev1MErS6xuO_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
+    {
+      "id": 594,
+      "name": "西安城市资讯",
+      "description": "本地新闻，牛屋活动，这里是西安的城市资讯",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/8s-ZXS_FK3cSBhnXKhy-K/6Q2BhL3dtA5H0blhQV2Ad",
+      "host": "NIO Radio",
+      "episodeCount": 626,
+      "latestEpisode": {
+        "id": 1100633,
+        "title": "“秦马跃山河”特展开展",
+        "albumId": 594,
+        "albumName": "西安城市资讯",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/8s-ZXS_FK3cSBhnXKhy-K/6Q2BhL3dtA5H0blhQV2Ad",
+        "host": "NIO Radio",
+        "duration": 297000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/j8YCSQeqjyeJAKrJ_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 604,
+      "name": "烟火重庆",
+      "description": "一城一味一烟火，听见耳边的风景，体验国潮下的中国非遗，满电出发，品山城万般滋味。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/zzUF5wNQaOaI-LEjrvbLb/MN_FulC5icQzq0ArQO3Jj",
+      "host": "NIO Radio",
+      "episodeCount": 168,
+      "latestEpisode": {
+        "id": 1100629,
+        "title": "万州烤鱼制作技艺",
+        "albumId": 604,
+        "albumName": "烟火重庆",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/zzUF5wNQaOaI-LEjrvbLb/MN_FulC5icQzq0ArQO3Jj",
+        "host": "NIO Radio",
+        "duration": 449000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/AHAhgPi9AQcDq2E5_AAC_192_1.m4a"
+      },
+      "category": null
+    },
+    {
+      "id": 648,
+      "name": "劈情操",
+      "description": "艺术劈情操，阿拉有腔调。让我们和用户主播@范曄@乐乐茶一起，劈情操。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/TkvZ2r0MusG6x_x-PzuMq/8BE-zRTjUVvtZjUOuzOmN",
+      "host": "NIO Radio",
+      "episodeCount": 134,
+      "latestEpisode": {
+        "id": 1100447,
+        "title": "阿哥来了（下）",
+        "albumId": 648,
+        "albumName": "劈情操",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/TkvZ2r0MusG6x_x-PzuMq/8BE-zRTjUVvtZjUOuzOmN",
+        "host": "NIO Radio",
+        "duration": 2349000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/rCfXNRD25BWYDmZ1_AAC_192_1.m4a"
+      },
+      "category": "culture"
+    },
+    {
+      "id": 669,
+      "name": "Vibration 歪波音室",
+      "description": "音乐太多，耳朵太少",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/-WaslAi4npSmgVYTX8Pbc/CWQUazWWGWZZfuFUkQEBt",
+      "host": "NIO Radio",
+      "episodeCount": 133,
+      "latestEpisode": {
+        "id": 1100641,
+        "title": "神专|王菲《浮躁》：一切都好，只缺烦恼",
+        "albumId": 669,
+        "albumName": "Vibration 歪波音室",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/-WaslAi4npSmgVYTX8Pbc/CWQUazWWGWZZfuFUkQEBt",
+        "host": "NIO Radio",
+        "duration": 5328000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/TjsSPLuytTCAXu7g_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
+      "id": 758,
+      "name": "百事有感觉",
+      "description": "百无聊赖，但有我们在。栏目主播@派哥泡百事 @晴朗的桃子 @勇敢的悦悦 @懒人不得闲  N个欢乐的灵魂，百种有趣的灵感，侃侃而谈后的情绪价值拉满。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OePcK3--7hfWlLir8MKg3/iPI0OXRzT2_DIEHsluWRj",
+      "host": "NIO Radio",
+      "episodeCount": 127,
+      "latestEpisode": {
+        "id": 1100509,
+        "title": "温榆河守护者来了",
+        "albumId": 758,
+        "albumName": "百事有感觉",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OePcK3--7hfWlLir8MKg3/iPI0OXRzT2_DIEHsluWRj",
+        "host": "NIO Radio",
+        "duration": 1795000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/16/L7O2ZBjkUiGFX1NP_AAC_192_1.m4a"
+      },
+      "category": "lifestyle"
+    },
+    {
+      "id": 789,
+      "name": "城市频道精选",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
+      "host": "NIO Radio",
+      "episodeCount": 175,
+      "latestEpisode": {
+        "id": 1100645,
+        "title": "温榆河守护者来了",
+        "albumId": 789,
+        "albumName": "城市频道精选",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
+        "host": "NIO Radio",
+        "duration": 1806000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/20mdkKHELxg0YBpt_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 813,
+      "name": "海棠朵朵阅生活",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/doU0mf_dJGMlqNIrrvIE3/s1rHXqq-x_6cQRBUda9Wy",
+      "host": "NIO Radio",
+      "episodeCount": 32,
+      "latestEpisode": {
+        "id": 1100644,
+        "title": "《我为陌生人写悼词》｜读懂平凡人生，珍惜人间烟火",
+        "albumId": 813,
+        "albumName": "海棠朵朵阅生活",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/doU0mf_dJGMlqNIrrvIE3/s1rHXqq-x_6cQRBUda9Wy",
+        "host": "NIO Radio",
+        "duration": 481000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/Mysf6Kx4oBIFj46q_AAC_192_1.m4a"
+      },
+      "category": "lifestyle"
+    },
+    {
+      "id": 820,
+      "name": "摸鱼早报",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/0wCP1nbdicmvbMOTSKK7r/HntvyTSqOtIm-WpWeMXrA",
+      "host": "NIO Radio",
+      "episodeCount": 142,
+      "latestEpisode": {
+        "id": 1100643,
+        "title": "人形机器人扎堆开的小店挣钱吗/大胃王吃播时代要结束了吗/立春除夕春节三连下次在2084年",
+        "albumId": 820,
+        "albumName": "摸鱼早报",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/0wCP1nbdicmvbMOTSKK7r/HntvyTSqOtIm-WpWeMXrA",
+        "host": "NIO Radio",
+        "duration": 1045000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/rgwwoqHHzwlQBvmN_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 827,
+      "name": "她言有物",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/MHKA8nIolEi3JtS3TwsDC/F2TUkfBzlBw-CbxfXeUUH",
+      "host": "NIO Radio",
+      "episodeCount": 35,
+      "latestEpisode": {
+        "id": 1100625,
+        "title": "年底体检实录，掏心窝子的“槽点”分享",
+        "albumId": 827,
+        "albumName": "她言有物",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/MHKA8nIolEi3JtS3TwsDC/F2TUkfBzlBw-CbxfXeUUH",
+        "host": "NIO Radio",
+        "duration": 2582000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/YrHCZvkDtwpbO1db_AAC_192_1.m4a"
+      },
+      "category": null
+    },
+    {
+      "id": 831,
+      "name": "山川漫游记",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/v2V1HiB2ju-6KU5CPZ0WT/4f9mzNk03GX4XuNglpmL3",
+      "host": "NIO Radio",
+      "episodeCount": 20,
+      "latestEpisode": {
+        "id": 1100599,
+        "title": "借 NIO Day 2026 相聚，跟着叶老师走进武汉",
+        "albumId": 831,
+        "albumName": "山川漫游记",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/v2V1HiB2ju-6KU5CPZ0WT/4f9mzNk03GX4XuNglpmL3",
+        "host": "NIO Radio",
+        "duration": 1691000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/19/UZYGMlFzb0V2qStc_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 834,
+      "name": "童话留声机",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/gIVMnU9BqKGozuIDN5vU2/NeBOSH0LXMpA1EGO1WElt",
+      "host": "NIO Radio",
+      "episodeCount": 63,
+      "latestEpisode": {
+        "id": 1100602,
+        "title": "冬至大如年",
+        "albumId": 834,
+        "albumName": "童话留声机",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/gIVMnU9BqKGozuIDN5vU2/NeBOSH0LXMpA1EGO1WElt",
+        "host": "NIO Radio",
+        "duration": 445000,
+        "onlineTime": 1797868800000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/19/02qeqWJYOPw31sqg_AAC_192_1.m4a"
+      },
+      "category": "kids"
+    },
+    {
+      "id": 23,
+      "name": "资讯充电站·晚间版",
+      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+      "host": "NIO Radio",
+      "episodeCount": 1735,
+      "latestEpisode": {
+        "id": 1100631,
+        "title": "苹果正研发新一代AI智能体",
+        "albumId": 23,
+        "albumName": "资讯充电站·晚间版",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
+        "host": "NIO Radio",
+        "duration": 420000,
+        "onlineTime": 1797843600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/tYEAhGbpEaiJE8Z3_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
+    {
+      "id": 618,
+      "name": "晚高峰赛车",
+      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+      "host": "NIO Radio",
+      "episodeCount": 830,
+      "latestEpisode": {
+        "id": 1100574,
+        "title": "高速飙车变坐牢",
+        "albumId": 618,
+        "albumName": "晚高峰赛车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
+        "host": "NIO Radio",
+        "duration": 606000,
+        "onlineTime": 1797843600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/pQFhO4cTxVIqLyla_AAC_192_1.m4a"
+      },
+      "category": "car"
+    },
+    {
+      "id": 809,
+      "name": "上海天气预报",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+      "host": "NIO Radio",
+      "episodeCount": 161,
+      "latestEpisode": {
+        "id": 1100632,
+        "title": "上海天气预报",
+        "albumId": 809,
+        "albumName": "上海天气预报",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
+        "host": "NIO Radio",
+        "duration": 42000,
+        "onlineTime": 1797843600000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/1aTqN7TlPtS9MC8h_AAC_192_1.m4a"
+      },
+      "category": "news"
+    },
     {
       "id": 673,
       "name": "声动早咖啡",
@@ -20,86 +560,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/ESj55GovSEoTyW1F_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 5,
-      "name": "资讯充电站·早间版",
-      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
-      "host": "NIO Radio",
-      "episodeCount": 2235,
-      "latestEpisode": {
-        "id": 1100612,
-        "title": "Anthropic市值突破2万亿美元",
-        "albumId": 5,
-        "albumName": "资讯充电站·早间版",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/_Y4wF-7h51mF2ECxeInPX/EMU9UvtjILmpVTHMuv1Mo",
-        "host": "NIO Radio",
-        "duration": 486000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/jFH5PNzUNlWoBlOy_AAC_192_1.m4a"
-      },
-      "category": "news"
-    },
-    {
-      "id": 11,
-      "name": "乐行记",
-      "description": "在匆忙的工作日，让我们换一种方式听音乐，打造你在路上的BGM",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
-      "host": "NIO Radio",
-      "episodeCount": 2035,
-      "latestEpisode": {
-        "id": 1100621,
-        "title": "Bodypump BGM｜Juno哥",
-        "albumId": 11,
-        "albumName": "乐行记",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ZOjoiCuEveT4VNiAcTknB/T37Nfnp9edfRAFnitckdE",
-        "host": "NIO Radio",
-        "duration": 1485000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/a7x2aqInLiXkWK3z_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
-      "id": 18,
-      "name": "塞萌不塞车",
-      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-      "host": "NIO Radio",
-      "episodeCount": 2405,
-      "latestEpisode": {
-        "id": 1100620,
-        "title": "音乐IP的行业联名",
-        "albumId": 18,
-        "albumName": "塞萌不塞车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-        "host": "NIO Radio",
-        "duration": 1007000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/K8nm0zmPt3ImzoEM_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
-      "id": 30,
-      "name": "前方加速度",
-      "description": "用最欢乐的方式开启每一天，「前方加速度」用最新鲜的新闻段子活跃每一段上班路，解读每日的新闻热点",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/foBkI_hWwHE3t0X2L9vdx/XxMfy5FxM_CJ-yrZ6-hGp",
-      "host": "NIO Radio",
-      "episodeCount": 1853,
-      "latestEpisode": {
-        "id": 1100522,
-        "title": "不上头不内耗",
-        "albumId": 30,
-        "albumName": "前方加速度",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/foBkI_hWwHE3t0X2L9vdx/XxMfy5FxM_CJ-yrZ6-hGp",
-        "host": "NIO Radio",
-        "duration": 742000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/16/tHY0RAnQ5lSTAJod_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 64,
@@ -142,26 +602,6 @@
       "category": "car"
     },
     {
-      "id": 74,
-      "name": "杭州城市资讯",
-      "description": "本地新闻，牛屋活动，这里是杭州城市资讯",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/a95c6306-dea3-4fc7-b139-f923933b931d.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 1525,
-      "latestEpisode": {
-        "id": 1100608,
-        "title": "龙湖杭州滨康天街正式开门迎客",
-        "albumId": 74,
-        "albumName": "杭州城市资讯",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/a95c6306-dea3-4fc7-b139-f923933b931d.jpg",
-        "host": "NIO Radio",
-        "duration": 286000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/58O8TU8rGoaHZcAK_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
       "id": 93,
       "name": "东莞城市资讯",
       "description": "本地新闻，牛屋活动，这里是东莞的城市资讯",
@@ -178,26 +618,6 @@
         "duration": 209000,
         "onlineTime": 1797782400000,
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/Br8yuzZxZvwCnA80_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 97,
-      "name": "成都城市资讯",
-      "description": "本地新闻，牛屋活动，这里是成都的城市资讯",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/be255d52-89ad-4d3e-8635-4a912d45f0d8.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 1448,
-      "latestEpisode": {
-        "id": 1100583,
-        "title": "31 款鸿蒙认证产品在蓉首发",
-        "albumId": 97,
-        "albumName": "成都城市资讯",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/be255d52-89ad-4d3e-8635-4a912d45f0d8.jpg",
-        "host": "NIO Radio",
-        "duration": 212000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/KYJY229WKGwkUmeO_AAC_192_1.m4a"
       },
       "category": "car"
     },
@@ -262,26 +682,6 @@
       "category": "car"
     },
     {
-      "id": 306,
-      "name": "华语乐动听",
-      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-      "host": "NIO Radio",
-      "episodeCount": 1475,
-      "latestEpisode": {
-        "id": 1100619,
-        "title": "2026年度报告 Vol.1",
-        "albumId": 306,
-        "albumName": "华语乐动听",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-        "host": "NIO Radio",
-        "duration": 2031000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/ZQMaNXSinMa55c9A_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
       "id": 381,
       "name": "晨曦说养生",
       "description": "顺应自然，做我们自己健康的第一责任人，智慧养生会很简单！",
@@ -340,26 +740,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/QqrNICsxxf5n2eb8_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 594,
-      "name": "西安城市资讯",
-      "description": "本地新闻，牛屋活动，这里是西安的城市资讯",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/8s-ZXS_FK3cSBhnXKhy-K/6Q2BhL3dtA5H0blhQV2Ad",
-      "host": "NIO Radio",
-      "episodeCount": 625,
-      "latestEpisode": {
-        "id": 1100614,
-        "title": "陕西发布冬季冰雪旅游精品线路",
-        "albumId": 594,
-        "albumName": "西安城市资讯",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/8s-ZXS_FK3cSBhnXKhy-K/6Q2BhL3dtA5H0blhQV2Ad",
-        "host": "NIO Radio",
-        "duration": 292000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/zsJBYPzQ94buUXn5_AAC_192_1.m4a"
-      },
-      "category": "car"
     },
     {
       "id": 635,
@@ -460,26 +840,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/ylRweiankHrbGcPK_AAC_192_1.m4a"
       },
       "category": "lifestyle"
-    },
-    {
-      "id": 820,
-      "name": "摸鱼早报",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/0wCP1nbdicmvbMOTSKK7r/HntvyTSqOtIm-WpWeMXrA",
-      "host": "NIO Radio",
-      "episodeCount": 141,
-      "latestEpisode": {
-        "id": 1100618,
-        "title": "明年5000万部新手机或用二手内存/全国居民用电结束五个月连降",
-        "albumId": 820,
-        "albumName": "摸鱼早报",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/0wCP1nbdicmvbMOTSKK7r/HntvyTSqOtIm-WpWeMXrA",
-        "host": "NIO Radio",
-        "duration": 965000,
-        "onlineTime": 1797782400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/7siHHRnfyfzs1i9K_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 35,
@@ -682,26 +1042,6 @@
       "category": "car"
     },
     {
-      "id": 831,
-      "name": "山川漫游记",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/v2V1HiB2ju-6KU5CPZ0WT/4f9mzNk03GX4XuNglpmL3",
-      "host": "NIO Radio",
-      "episodeCount": 20,
-      "latestEpisode": {
-        "id": 1100599,
-        "title": "借 NIO Day 2026 相聚，跟着叶老师走进武汉",
-        "albumId": 831,
-        "albumName": "山川漫游记",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/v2V1HiB2ju-6KU5CPZ0WT/4f9mzNk03GX4XuNglpmL3",
-        "host": "NIO Radio",
-        "duration": 1691000,
-        "onlineTime": 1797696000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/19/UZYGMlFzb0V2qStc_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
       "id": 835,
       "name": "道途趣说",
       "description": "",
@@ -862,26 +1202,6 @@
       "category": "lifestyle"
     },
     {
-      "id": 789,
-      "name": "城市频道精选",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
-      "host": "NIO Radio",
-      "episodeCount": 174,
-      "latestEpisode": {
-        "id": 1100480,
-        "title": "法律聊天室丨车位“缩水”怎么办？",
-        "albumId": 789,
-        "albumName": "城市频道精选",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ehqrdv41N-8Pv0hbUwOkI/wpJ-8Q7mPOWcu8SbQWkUR",
-        "host": "NIO Radio",
-        "duration": 374000,
-        "onlineTime": 1797609600000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/tRhJR60wzctAsIXc_AAC_192_1.m4a"
-      },
-      "category": "news"
-    },
-    {
       "id": 803,
       "name": "福利情报局",
       "description": "不只是创业，更是人生选择！NIO Radio与福利合伙人联袂呈现栏目",
@@ -962,26 +1282,6 @@
       "category": "car"
     },
     {
-      "id": 23,
-      "name": "资讯充电站·晚间版",
-      "description": "为你打包全天最有价值的资讯，开车不离线，与世界同步连结。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-      "host": "NIO Radio",
-      "episodeCount": 1734,
-      "latestEpisode": {
-        "id": 1100586,
-        "title": "耐克第二季度营收110亿美元",
-        "albumId": 23,
-        "albumName": "资讯充电站·晚间版",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/j8R8D8J8jA4nUSJncHZ_v/fvFVYvXWipDoIX53kaQiW",
-        "host": "NIO Radio",
-        "duration": 396000,
-        "onlineTime": 1797584400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/Rfwb7QyYNHY0WOkI_AAC_192_1.m4a"
-      },
-      "category": "news"
-    },
-    {
       "id": 120,
       "name": "蔚来直通车",
       "description": "网罗蔚来资讯，乐享愉悦生活，最热门最有趣的社区热点都在这里！",
@@ -1000,46 +1300,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/ghACfVU8ra9KDcaj_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 618,
-      "name": "晚高峰赛车",
-      "description": "你的生活还在一成不变吗？晚高峰赛车为你提供深圳本地热点话题，让你的晚高峰不再无聊！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-      "host": "NIO Radio",
-      "episodeCount": 829,
-      "latestEpisode": {
-        "id": 1100404,
-        "title": "十年免租请胖东来？",
-        "albumId": 618,
-        "albumName": "晚高峰赛车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/xkGSg71AZx4CNSKfYy7HM/lxMiP4M61p1BrWhWM8Saa",
-        "host": "NIO Radio",
-        "duration": 413000,
-        "onlineTime": 1797584400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/13/Jie1dFyN5TJsKFGz_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 809,
-      "name": "上海天气预报",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-      "host": "NIO Radio",
-      "episodeCount": 160,
-      "latestEpisode": {
-        "id": 1100588,
-        "title": "上海天气预报",
-        "albumId": 809,
-        "albumName": "上海天气预报",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ybe9tkzOwgxFZNbznHVzI/wPH5r25yZBRYZ6QFi1cSY",
-        "host": "NIO Radio",
-        "duration": 72000,
-        "onlineTime": 1797584400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/Qc0pRdN8w96E0hFI_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 68,
@@ -1100,26 +1360,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/JWRo4OmBRzXCMfOt_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 103,
-      "name": "长沙城市频道",
-      "description": "浏阳河声声不息，橘子洲勇立潮头，不改的是乡音，不变的是湘情，这里是长沙城市频道！",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/20/b3759839-aff1-42da-a8c6-3bbb935f8782.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 1181,
-      "latestEpisode": {
-        "id": 1100550,
-        "title": "奇里爸俚丨西游记之孙悟空闯祸引天兵·第134期",
-        "albumId": 103,
-        "albumName": "长沙城市频道",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/20/b3759839-aff1-42da-a8c6-3bbb935f8782.jpg",
-        "host": "NIO Radio",
-        "duration": 409000,
-        "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/TNX8h9TAiN7Ia5yh_AAC_192_1.m4a"
-      },
-      "category": "news"
     },
     {
       "id": 170,
@@ -1302,24 +1542,24 @@
       "category": "car"
     },
     {
-      "id": 541,
-      "name": "商业就是这样",
-      "description": "用简单易懂的语言解读商业现象，每周一期。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/aM_uR67je99OBU07_gWtf/QLBM_hUpo0juRQkEUHbds",
+      "id": 532,
+      "name": "天津城市频道",
+      "description": "九河下稍天津卫，三道浮桥两道关，这里是天津NIO Radio。",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/2/22/091b1d99-a0cc-4a58-b3b6-e793b8f81e8c.jpg",
       "host": "NIO Radio",
-      "episodeCount": 244,
+      "episodeCount": 345,
       "latestEpisode": {
-        "id": 1100565,
-        "title": "退市的N种姿势",
-        "albumId": 541,
-        "albumName": "商业就是这样",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/aM_uR67je99OBU07_gWtf/QLBM_hUpo0juRQkEUHbds",
+        "id": 1100578,
+        "title": "哏儿都周知道",
+        "albumId": 532,
+        "albumName": "天津城市频道",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/2/22/091b1d99-a0cc-4a58-b3b6-e793b8f81e8c.jpg",
         "host": "NIO Radio",
-        "duration": 3890000,
+        "duration": 313000,
         "onlineTime": 1797523200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/17/bZQjpnpoV7xCRODG_AAC_192_1.m4a"
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/18/BzWfHKqvNbWcw33i_AAC_192_1.m4a"
       },
-      "category": "business"
+      "category": "car"
     },
     {
       "id": 544,
@@ -1942,26 +2182,6 @@
       "category": "culture"
     },
     {
-      "id": 669,
-      "name": "Vibration 歪波音室",
-      "description": "音乐太多，耳朵太少",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/-WaslAi4npSmgVYTX8Pbc/CWQUazWWGWZZfuFUkQEBt",
-      "host": "NIO Radio",
-      "episodeCount": 132,
-      "latestEpisode": {
-        "id": 1100493,
-        "title": "爵士乐到底在听什么？feat. 徐之曈",
-        "albumId": 669,
-        "albumName": "Vibration 歪波音室",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/-WaslAi4npSmgVYTX8Pbc/CWQUazWWGWZZfuFUkQEBt",
-        "host": "NIO Radio",
-        "duration": 5386000,
-        "onlineTime": 1797350400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/FXsgu9pWA38bPcTs_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
       "id": 751,
       "name": "三声有庆",
       "description": "从千年古乐的清泠，到民国烟雨的缱绻，再到未启幕的奇闻秘境。以声为舟，以情为帆，每周三主播庆昭邀您共赴一场穿越时空的声波漫游。",
@@ -1978,26 +2198,6 @@
         "duration": 726000,
         "onlineTime": 1797350400000,
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/7tYwU9FTmU8gWHEW_AAC_192_1.m4a"
-      },
-      "category": "lifestyle"
-    },
-    {
-      "id": 758,
-      "name": "百事有感觉",
-      "description": "百无聊赖，但有我们在。栏目主播@派哥泡百事 @晴朗的桃子 @勇敢的悦悦 @懒人不得闲  N个欢乐的灵魂，百种有趣的灵感，侃侃而谈后的情绪价值拉满。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OePcK3--7hfWlLir8MKg3/iPI0OXRzT2_DIEHsluWRj",
-      "host": "NIO Radio",
-      "episodeCount": 126,
-      "latestEpisode": {
-        "id": 1100308,
-        "title": "NOWRE Land 有感觉",
-        "albumId": 758,
-        "albumName": "百事有感觉",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OePcK3--7hfWlLir8MKg3/iPI0OXRzT2_DIEHsluWRj",
-        "host": "NIO Radio",
-        "duration": 1191000,
-        "onlineTime": 1797350400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/09/9aP7XFyJ4Z8KG7wQ_AAC_192_1.m4a"
       },
       "category": "lifestyle"
     },
@@ -2102,46 +2302,6 @@
       "category": null
     },
     {
-      "id": 63,
-      "name": "上海城市资讯",
-      "description": "本地新闻，车主活动，这里是上海的城市资讯",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/12/16/0bdf6886-d6d2-4393-80d1-eaab51bcb9c5.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 1391,
-      "latestEpisode": {
-        "id": 1100441,
-        "title": "上海音乐谷冬日街市开市",
-        "albumId": 63,
-        "albumName": "上海城市资讯",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/12/16/0bdf6886-d6d2-4393-80d1-eaab51bcb9c5.jpg",
-        "host": "NIO Radio",
-        "duration": 354000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/kzG5ESpsg3oaaD8m_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
-      "id": 129,
-      "name": "蔚爱而歌",
-      "description": "人生海海，在旋律中说爱，这里是蔚来车主的专属点歌台。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/GZFqrNACCso5VZZWTM-Dt/_N-Vc1mdJX2XFLh7oLqiH",
-      "host": "NIO Radio",
-      "episodeCount": 279,
-      "latestEpisode": {
-        "id": 1100435,
-        "title": "有些歌，就是用来给日子“往上走”的",
-        "albumId": 129,
-        "albumName": "蔚爱而歌",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/GZFqrNACCso5VZZWTM-Dt/_N-Vc1mdJX2XFLh7oLqiH",
-        "host": "NIO Radio",
-        "duration": 1424000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/aYOj7ClqZ5jYDkir_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
       "id": 131,
       "name": "沈阳城市频道   ",
       "description": "忆辽城往事，品盛京美食，享蔚来驾趣，赏雪国风光。这里是沈阳NIO Radio！",
@@ -2202,26 +2362,6 @@
       "category": null
     },
     {
-      "id": 604,
-      "name": "烟火重庆",
-      "description": "一城一味一烟火，听见耳边的风景，体验国潮下的中国非遗，满电出发，品山城万般滋味。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/zzUF5wNQaOaI-LEjrvbLb/MN_FulC5icQzq0ArQO3Jj",
-      "host": "NIO Radio",
-      "episodeCount": 167,
-      "latestEpisode": {
-        "id": 1100438,
-        "title": "江津米花糖制作技艺",
-        "albumId": 604,
-        "albumName": "烟火重庆",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/zzUF5wNQaOaI-LEjrvbLb/MN_FulC5icQzq0ArQO3Jj",
-        "host": "NIO Radio",
-        "duration": 510000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/JSoBWl76NkPxCrpH_AAC_192_1.m4a"
-      },
-      "category": null
-    },
-    {
       "id": 630,
       "name": "给生活加点料",
       "description": "分享人际关系，生活美学的干货，陪伴你度过生活中的欢喜和烦恼。",
@@ -2240,26 +2380,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/mQ0EGsZ8CqrA49qv_AAC_192_1.m4a"
       },
       "category": "lifestyle"
-    },
-    {
-      "id": 648,
-      "name": "劈情操",
-      "description": "艺术劈情操，阿拉有腔调。让我们和用户主播@范曄@乐乐茶一起，劈情操。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/TkvZ2r0MusG6x_x-PzuMq/8BE-zRTjUVvtZjUOuzOmN",
-      "host": "NIO Radio",
-      "episodeCount": 133,
-      "latestEpisode": {
-        "id": 1100443,
-        "title": "阿哥来了（上）",
-        "albumId": 648,
-        "albumName": "劈情操",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/TkvZ2r0MusG6x_x-PzuMq/8BE-zRTjUVvtZjUOuzOmN",
-        "host": "NIO Radio",
-        "duration": 2161000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/L8hGj1XTORFXGTIY_AAC_192_1.m4a"
-      },
-      "category": "culture"
     },
     {
       "id": 714,
@@ -2320,46 +2440,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/5HnD8oj3Bv1XPIFl_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 813,
-      "name": "海棠朵朵阅生活",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/doU0mf_dJGMlqNIrrvIE3/s1rHXqq-x_6cQRBUda9Wy",
-      "host": "NIO Radio",
-      "episodeCount": 31,
-      "latestEpisode": {
-        "id": 1100455,
-        "title": "半生磨戏，一世修心｜游本昌自传《补拙记》",
-        "albumId": 813,
-        "albumName": "海棠朵朵阅生活",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/doU0mf_dJGMlqNIrrvIE3/s1rHXqq-x_6cQRBUda9Wy",
-        "host": "NIO Radio",
-        "duration": 636000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/14/pwXgdAGlyGVx4cQ5_AAC_192_1.m4a"
-      },
-      "category": "lifestyle"
-    },
-    {
-      "id": 834,
-      "name": "童话留声机",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/gIVMnU9BqKGozuIDN5vU2/NeBOSH0LXMpA1EGO1WElt",
-      "host": "NIO Radio",
-      "episodeCount": 62,
-      "latestEpisode": {
-        "id": 1100344,
-        "title": "为什么大型车辆右转必停",
-        "albumId": 834,
-        "albumName": "童话留声机",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/gIVMnU9BqKGozuIDN5vU2/NeBOSH0LXMpA1EGO1WElt",
-        "host": "NIO Radio",
-        "duration": 424000,
-        "onlineTime": 1797264000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/9D9r4Ip9S3FcpVQa_AAC_192_1.m4a"
-      },
-      "category": "kids"
     },
     {
       "id": 485,
@@ -2520,46 +2600,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/11/a1xCgNv2AsRL5xav_AAC_192_1.m4a"
       },
       "category": "business"
-    },
-    {
-      "id": 484,
-      "name": "硅谷101",
-      "description": "这是一档分享当下最新鲜的技术、知识与思想的科技播客",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2022/9/19/a7587b97-680c-4191-b9ab-c85ebfb34077.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 188,
-      "latestEpisode": {
-        "id": 1100365,
-        "title": "密码破译、模型成精、操控人类，聊聊AI安全与人机共存的未来",
-        "albumId": 484,
-        "albumName": "硅谷101",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2022/9/19/a7587b97-680c-4191-b9ab-c85ebfb34077.jpg",
-        "host": "NIO Radio",
-        "duration": 6020000,
-        "onlineTime": 1796918400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/O6x7tW08hbhSCgEG_AAC_192_1.m4a"
-      },
-      "category": "business"
-    },
-    {
-      "id": 532,
-      "name": "天津城市频道",
-      "description": "九河下稍天津卫，三道浮桥两道关，这里是天津NIO Radio。",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/2/22/091b1d99-a0cc-4a58-b3b6-e793b8f81e8c.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 344,
-      "latestEpisode": {
-        "id": 1100346,
-        "title": "哏儿都周知道",
-        "albumId": 532,
-        "albumName": "天津城市频道",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/2/22/091b1d99-a0cc-4a58-b3b6-e793b8f81e8c.jpg",
-        "host": "NIO Radio",
-        "duration": 324000,
-        "onlineTime": 1796918400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/10/5SuvXnmLBjndkuVM_AAC_192_1.m4a"
-      },
-      "category": "car"
     },
     {
       "id": 625,
@@ -2802,26 +2842,6 @@
       "category": "car"
     },
     {
-      "id": 827,
-      "name": "她言有物",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/MHKA8nIolEi3JtS3TwsDC/F2TUkfBzlBw-CbxfXeUUH",
-      "host": "NIO Radio",
-      "episodeCount": 34,
-      "latestEpisode": {
-        "id": 1100254,
-        "title": "旋律一响，青春自动回放",
-        "albumId": 827,
-        "albumName": "她言有物",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/MHKA8nIolEi3JtS3TwsDC/F2TUkfBzlBw-CbxfXeUUH",
-        "host": "NIO Radio",
-        "duration": 2724000,
-        "onlineTime": 1796659200000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/07/bg8e0mgEIuWfWvfI_AAC_192_1.m4a"
-      },
-      "category": null
-    },
-    {
       "id": 695,
       "name": "想象研究所",
       "description": "在充满未知的世界中，我们用自己的方式，探索每一个引发好奇的观点。以深度研究为你提供一个新问题，和一个新答案。这里是《想象研究所》，带你深入了解更多科技前沿知识。",
@@ -3018,26 +3038,6 @@
         "duration": 406000,
         "onlineTime": 1795536000000,
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/24/RxStkwr0bBIn4o5y_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
-      "id": 516,
-      "name": "合肥城市频道",
-      "description": "泸州烟火气，笔墨纸砚戏，这里是NIO Radio合肥城市频道！",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2023/1/19/1a4e1ff2-5ae1-4f91-b913-40061c03fe02.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 100,
-      "latestEpisode": {
-        "id": 199869,
-        "title": "听见蔚蓝丨篱院花开 大梦归处",
-        "albumId": 516,
-        "albumName": "合肥城市频道",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2023/1/19/1a4e1ff2-5ae1-4f91-b913-40061c03fe02.jpg",
-        "host": "NIO Radio",
-        "duration": 773000,
-        "onlineTime": 1795536000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/11/24/Our7Kk5Xa5TbDT6n_AAC_192_1.m4a"
       },
       "category": "car"
     },
