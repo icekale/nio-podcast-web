@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1797878315667,
+  "generatedAt": 1797898083221,
   "albums": [
+    {
+      "id": 673,
+      "name": "声动早咖啡",
+      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+      "host": "NIO Radio",
+      "episodeCount": 591,
+      "latestEpisode": {
+        "id": 1100639,
+        "title": "国内商场涌现一人食寿喜烧，耐克中国销售额连续下跌",
+        "albumId": 673,
+        "albumName": "声动早咖啡",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+        "host": "NIO Radio",
+        "duration": 573000,
+        "onlineTime": 1797894000000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/5dwINS6TT74LbAWo_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -540,26 +560,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/1aTqN7TlPtS9MC8h_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 673,
-      "name": "声动早咖啡",
-      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-      "host": "NIO Radio",
-      "episodeCount": 590,
-      "latestEpisode": {
-        "id": 1100613,
-        "title": "从淘宝起家的 TWOI，怎么就成为了「女装界的泡泡玛特」？",
-        "albumId": 673,
-        "albumName": "声动早咖啡",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-        "host": "NIO Radio",
-        "duration": 928000,
-        "onlineTime": 1797807600000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/20/ESj55GovSEoTyW1F_AAC_192_1.m4a"
-      },
-      "category": "business"
     },
     {
       "id": 64,
