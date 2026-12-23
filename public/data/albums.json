@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1797956985410,
+  "generatedAt": 1797996780459,
   "albums": [
+    {
+      "id": 673,
+      "name": "声动早咖啡",
+      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+      "host": "NIO Radio",
+      "episodeCount": 592,
+      "latestEpisode": {
+        "id": 1100666,
+        "title": "卖铜关公、铜葫芦也能上市，小众的铜摆件生意是如何做大的？ ",
+        "albumId": 673,
+        "albumName": "声动早咖啡",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+        "host": "NIO Radio",
+        "duration": 869000,
+        "onlineTime": 1797980400000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/X1YUA9YWTPL782r4_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -180,6 +200,26 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/S9zgDSoYofjEJlhM_AAC_192_1.m4a"
       },
       "category": "audio"
+    },
+    {
+      "id": 334,
+      "name": "音乐加电站",
+      "description": "每期不同的音乐推荐，在音乐的陪伴下，加电前行。",
+      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/20/969aeeea-cda0-4b93-81a9-48ff204bffb0.jpg",
+      "host": "NIO Radio",
+      "episodeCount": 297,
+      "latestEpisode": {
+        "id": 1100664,
+        "title": "冬夜里的释怀歌单",
+        "albumId": 334,
+        "albumName": "音乐加电站",
+        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/20/969aeeea-cda0-4b93-81a9-48ff204bffb0.jpg",
+        "host": "NIO Radio",
+        "duration": 890000,
+        "onlineTime": 1797955200000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/23/Nbmjo5FlVsLYyYEM_AAC_192_1.m4a"
+      },
+      "category": "car"
     },
     {
       "id": 419,
@@ -422,6 +462,26 @@
       "category": "lifestyle"
     },
     {
+      "id": 816,
+      "name": "湾区金罗盘",
+      "description": "",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/PKQig5mDFdWDpVssaudG3/S4RzMS5y0ZjFsQw1mtUnQ",
+      "host": "NIO Radio",
+      "episodeCount": 43,
+      "latestEpisode": {
+        "id": 1100677,
+        "title": "跨年资金平稳托底，开放与内需双线发力",
+        "albumId": 816,
+        "albumName": "湾区金罗盘",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/PKQig5mDFdWDpVssaudG3/S4RzMS5y0ZjFsQw1mtUnQ",
+        "host": "NIO Radio",
+        "duration": 393000,
+        "onlineTime": 1797955200000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/23/rEGQDAAluqn7bvT3_AAC_192_1.m4a"
+      },
+      "category": null
+    },
+    {
       "id": 820,
       "name": "摸鱼早报",
       "description": "",
@@ -520,26 +580,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/22/crc8aE700j6CBhce_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 673,
-      "name": "声动早咖啡",
-      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-      "host": "NIO Radio",
-      "episodeCount": 591,
-      "latestEpisode": {
-        "id": 1100639,
-        "title": "国内商场涌现一人食寿喜烧，耐克中国销售额连续下跌",
-        "albumId": 673,
-        "albumName": "声动早咖啡",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-        "host": "NIO Radio",
-        "duration": 573000,
-        "onlineTime": 1797894000000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/21/5dwINS6TT74LbAWo_AAC_192_1.m4a"
-      },
-      "category": "business"
     },
     {
       "id": 63,
@@ -2262,26 +2302,6 @@
       "category": "car"
     },
     {
-      "id": 334,
-      "name": "音乐加电站",
-      "description": "每期不同的音乐推荐，在音乐的陪伴下，加电前行。",
-      "imageUrl": "https://cdn-app.nio.com/NIORadio/2021/8/20/969aeeea-cda0-4b93-81a9-48ff204bffb0.jpg",
-      "host": "NIO Radio",
-      "episodeCount": 296,
-      "latestEpisode": {
-        "id": 1100484,
-        "title": "年底私心推荐",
-        "albumId": 334,
-        "albumName": "音乐加电站",
-        "albumPic": "https://cdn-app.nio.com/NIORadio/2021/8/20/969aeeea-cda0-4b93-81a9-48ff204bffb0.jpg",
-        "host": "NIO Radio",
-        "duration": 1359000,
-        "onlineTime": 1797350400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/EAutBoPdTOZ1CvAa_AAC_192_1.m4a"
-      },
-      "category": "car"
-    },
-    {
       "id": 344,
       "name": "城市记忆",
       "description": "跟随 @Clark李老师 穿越千年宁波，共同找寻丢失的城市记忆。",
@@ -2358,26 +2378,6 @@
         "duration": 2581000,
         "onlineTime": 1797350400000,
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/6eukBGbP3xPI3Ivo_AAC_192_1.m4a"
-      },
-      "category": null
-    },
-    {
-      "id": 816,
-      "name": "湾区金罗盘",
-      "description": "",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/PKQig5mDFdWDpVssaudG3/S4RzMS5y0ZjFsQw1mtUnQ",
-      "host": "NIO Radio",
-      "episodeCount": 42,
-      "latestEpisode": {
-        "id": 1100485,
-        "title": "政策定调，静待落地+保险｜别等拒赔才翻合同：车险拒赔的五个真相",
-        "albumId": 816,
-        "albumName": "湾区金罗盘",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/PKQig5mDFdWDpVssaudG3/S4RzMS5y0ZjFsQw1mtUnQ",
-        "host": "NIO Radio",
-        "duration": 1513000,
-        "onlineTime": 1797350400000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/15/nJH2pYYt5FU1SkNz_AAC_192_1.m4a"
       },
       "category": null
     },
