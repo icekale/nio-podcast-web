@@ -652,7 +652,7 @@ h1, h2, p { margin: 0; }
      ponytail: 热区 24px 从卡片顶边上 4px 到卡片顶边下 20px，保持 2px 视觉轨道在顶边 */
   .mini-progress-row {
     position: absolute;
-    top: -4px;
+    top: -6px;
     right: 0;
     left: 0;
     order: 5;
@@ -662,7 +662,7 @@ h1, h2, p { margin: 0; }
     overflow: visible;
   }
   .mini-progress-row > span:not(.mini-progress-bubble) { display: none; }
-  .mini-progress-row input { height: 24px; padding-bottom: 16px; }
+  .mini-progress-row input { height: 24px; padding-top: 2px; padding-bottom: 14px; }
   .mini-progress-row input::-webkit-slider-runnable-track {
     height: 2px;
     background: linear-gradient(to right, var(--teal) var(--progress, 0%), var(--line) var(--progress, 0%));
