@@ -54,7 +54,8 @@ describe('mobile scroll rendering', () => {
 
   it('allows the mobile shell to shrink for 200% text zoom', () => {
     expect(css).not.toMatch(/body\s*\{[^}]*min-width:\s*320px/);
-    expect(css).toMatch(/@media\s*\(max-width:\s*359px\)[\s\S]*\.recommendation-panel[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*5\.75rem/);
+    expect(css).toMatch(/\.recommendation-panel\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*minmax\(88px,\s*30%\)/);
+    expect(css).toMatch(/@media\s*\(max-width:\s*359px\)[\s\S]*\.recommendation-panel[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   });
 
   it('keeps large album lists progressively rendered', () => {
@@ -77,7 +78,7 @@ describe('mobile scroll rendering', () => {
     expect(css).toMatch(/\.album-back-label\s*\{[^}]*display:\s*none/);
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*\.album-back-label\s*\{[^}]*display:\s*inline/);
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*\.mini-progress-row\s*\{[^}]*position:\s*absolute/);
-    expect(css).toMatch(/\.mini-main\s*\{[^}]*gap:\s*0\s*var\(--space-3\)/);
+    expect(css).toMatch(/\.mini-main\s*\{[^}]*gap:\s*0\s*8px/);
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*\.mini-transport\s*\{[^}]*order:\s*4/);
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*\.queue-control\s*\{[^}]*order:\s*6/);
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*\.home-screen \.episode-row\s*\{[^}]*transition:\s*background-color\s+160ms\s+ease/);

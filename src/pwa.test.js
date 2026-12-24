@@ -105,7 +105,7 @@ describe('public app naming', () => {
 
   it('pads the desktop shell for iPad safe areas', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/App.css'), 'utf8');
-    expect(css).toContain('padding: max(var(--space-5), env(safe-area-inset-top))');
+    expect(css).toContain('padding: max(20px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 20px max(12px, env(safe-area-inset-left));');
   });
 
   it('ships iPhone startup images for light and dark', () => {

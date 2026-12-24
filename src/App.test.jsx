@@ -681,6 +681,47 @@ describe('mobile app shell', () => {
     expect(document.activeElement).toBe(buttons[buttons.length - 1]);
   });
 
+  it('keeps focus inside the queue dialog when it starts on the backdrop or body', async () => {
+    render(<App initialCatalog={catalog} />);
+    fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
+    fireEvent.click(await screen.findByRole('button', { name: '打开播放列表' }));
+    const dialog = await screen.findByRole('dialog', { name: '播放列表' });
+    const backdrop = screen.getByRole('button', { name: '关闭播放列表' });
+    const buttons = dialog.querySelectorAll('button');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    expect(backdrop).toHaveAttribute('tabindex', '-1');
+
+    backdrop.focus();
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+
+    backdrop.focus();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+
+    document.activeElement.blur();
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('marks the mini player inert while the queue sheet is open', async () => {
+    render(<App initialCatalog={catalog} />);
+    fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
+    const player = await screen.findByRole('region', { name: '当前播放' });
+    expect(player).not.toHaveAttribute('inert');
+
+    fireEvent.click(await screen.findByRole('button', { name: '打开播放列表' }));
+    const dialog = await screen.findByRole('dialog', { name: '播放列表' });
+    expect(player).toHaveAttribute('inert');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.animationEnd(dialog, { animationName: 'queue-sheet-out' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '播放列表' })).not.toBeInTheDocument());
+    expect(player).not.toHaveAttribute('inert');
+  });
+
   it('shares a queue episode from the row menu with a clipboard fallback', async () => {
     const clipboardWrite = vi.fn().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: clipboardWrite } });

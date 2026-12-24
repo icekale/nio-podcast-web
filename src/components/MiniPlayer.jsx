@@ -7,7 +7,7 @@ import { Artwork } from './Artwork';
 import { formatClock } from '../format';
 import { bubbleSecondsFromPointer } from '../playerProgress';
 
-export function MiniPlayer({ player, audioRef, isPlaying, audioError, favoriteIds = [], onToggleFavorite, onToggle, onAdjacent, onRetry, onOpenQueue, queueButtonRef, onSeek, isClosing = false, onExited }) {
+export function MiniPlayer({ player, audioRef, isPlaying, audioError, favoriteIds = [], onToggleFavorite, onToggle, onAdjacent, onRetry, onOpenQueue, queueButtonRef, onSeek, isClosing = false, onExited, inert = false }) {
   const duration = player.durationSeconds || (Number(player.currentEpisode?.duration) || 0) / 1000;
   // 与 App.playAdjacent 相同的跳过规则：无音频 URL 的节目不可跳转
   const hasPlayableNeighbor = direction => {
@@ -45,6 +45,9 @@ export function MiniPlayer({ player, audioRef, isPlaying, audioError, favoriteId
 
   const positionSeconds = Math.min(livePosition, duration || 0);
   const progressPercent = duration > 0 ? (positionSeconds / duration) * 100 : 0;
+  const bubblePercent = bubbleSeconds != null && duration > 0
+    ? Math.min(Math.max((bubbleSeconds / duration) * 100, 0), 100)
+    : 0;
 
   const updateBubbleFromPointer = useCallback(event => {
     const track = progressRef.current;
@@ -56,7 +59,7 @@ export function MiniPlayer({ player, audioRef, isPlaying, audioError, favoriteId
   const hideBubble = useCallback(() => setBubbleSeconds(null), []);
 
   return (
-    <section className={`mini-player${isClosing ? ' is-closing' : ''}`} aria-label="当前播放" onAnimationEnd={event => { if (isClosing && event.animationName === 'mini-player-out') onExited?.(); }}>
+    <section className={`mini-player${isClosing ? ' is-closing' : ''}`} aria-label="当前播放" inert={inert ? true : undefined} onAnimationEnd={event => { if (isClosing && event.animationName === 'mini-player-out') onExited?.(); }}>
       <div className="mini-main">
         <Artwork src={player.currentEpisode.albumPic} darkSrc={player.currentEpisode.albumPicDark} alt="" className="mini-art" />
         <div className="mini-copy"><strong>{player.currentEpisode.title}</strong><span>{player.currentEpisode.albumName || 'NIO Radio'}</span></div>
@@ -79,17 +82,20 @@ export function MiniPlayer({ player, audioRef, isPlaying, audioError, favoriteId
           <span>{formatClock(positionSeconds)}</span>
           <input
             aria-label="播放进度"
+            aria-valuetext={`${formatClock(positionSeconds)} / ${formatClock(duration)}`}
             type="range"
             min="0"
             max={duration || 0}
             step="1"
             value={positionSeconds}
+            onFocus={() => setBubbleSeconds(positionSeconds)}
+            onBlur={hideBubble}
             onChange={event => { const next = Number(event.target.value); setLivePosition(next); onSeek(event); setBubbleSeconds(next); }}
             style={{ '--progress': `${progressPercent}%` }}
           />
           <span>{formatClock(duration)}</span>
           {bubbleSeconds != null ? (
-            <span className="mini-progress-bubble" aria-hidden="true">{formatClock(bubbleSeconds)} / {formatClock(duration)}</span>
+            <span className="mini-progress-bubble" aria-hidden="true" style={{ '--bubble-left': `${bubblePercent}%` }}>{formatClock(bubbleSeconds)} / {formatClock(duration)}</span>
           ) : null}
         </div>
         <button ref={queueButtonRef} type="button" className="player-control queue-control" aria-label="打开播放列表" onClick={onOpenQueue}><ListMusic size={21} /></button>

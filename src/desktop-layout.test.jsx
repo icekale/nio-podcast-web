@@ -159,4 +159,26 @@ describe('desktop navigation', () => {
     expect(screen.getByRole('tab', { name: '稍后播放' })).toHaveAttribute('aria-selected', 'true');
     expect(dialog).toBeInTheDocument();
   });
+
+  it('makes the desktop nav and mini player inert while the queue sheet is open', async () => {
+    render(<App initialCatalog={catalog} />);
+    fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
+    const nav = document.querySelector('.desktop-nav');
+    const content = document.querySelector('.app-content');
+    const player = await screen.findByRole('region', { name: '当前播放' });
+    expect(nav).not.toHaveAttribute('inert');
+    expect(player).not.toHaveAttribute('inert');
+
+    fireEvent.click(await screen.findByRole('button', { name: '打开播放列表' }));
+    const dialog = await screen.findByRole('dialog', { name: '播放列表' });
+    expect(nav).toHaveAttribute('inert');
+    expect(content).toHaveAttribute('inert');
+    expect(player).toHaveAttribute('inert');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.animationEnd(dialog, { animationName: 'queue-sheet-out' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '播放列表' })).not.toBeInTheDocument());
+    expect(nav).not.toHaveAttribute('inert');
+    expect(player).not.toHaveAttribute('inert');
+  });
 });
