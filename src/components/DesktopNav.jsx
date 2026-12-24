@@ -1,8 +1,8 @@
 import { Download } from 'lucide-react';
 
-export function DesktopNav({ route, laterActive, updatesCount = 0, onHome, onSearch, onLater, onFavorites, showInstall, onInstall }) {
+export function DesktopNav({ route, laterActive, updatesCount = 0, onHome, onSearch, onLater, onFavorites, showInstall, onInstall, inert = false }) {
   return (
-    <aside className="desktop-nav">
+    <aside className="desktop-nav" inert={inert ? true : undefined}>
       <div className="desktop-nav-brand">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
         <span>NIO Radio</span>

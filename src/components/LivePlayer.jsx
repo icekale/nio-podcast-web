@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Square } from 'lucide-react';
 import { Artwork } from './Artwork';
 
-export function LivePlayer({ episode, onStop }) {
+export function LivePlayer({ episode, onStop, inert = false }) {
   const audioRef = useRef(null);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -48,7 +48,7 @@ export function LivePlayer({ episode, onStop }) {
   }, [url, attempt]);
 
   return (
-    <section className="mini-player" aria-label="当前播放">
+    <section className="mini-player" aria-label="当前播放" inert={inert ? true : undefined}>
       <audio ref={audioRef} playsInline onEnded={onStop} />
       <div className="mini-main">
         <Artwork src={episode.albumPic} className="mini-art" />

@@ -125,3 +125,55 @@ describe('MiniPlayer skip buttons', () => {
   });
 
 });
+
+describe('MiniPlayer progress slider', () => {
+  const progressPlayer = (positionSeconds = 100, durationSeconds = 200) => ({
+    currentEpisode: { id: 1, title: 'A', albumPic: '', albumName: 'NIO', duration: durationSeconds * 1000 },
+    queue: [],
+    queueIndex: 0,
+    positionSeconds,
+    durationSeconds,
+  });
+
+  it('exposes the current time and duration as aria-valuetext', () => {
+    const onSeek = vi.fn();
+    render(<MiniPlayer player={progressPlayer(100, 200)} isPlaying onToggle={() => {}} onSeek={onSeek} />);
+    const slider = screen.getByRole('slider', { name: '播放进度' });
+
+    expect(slider).toHaveAttribute('aria-valuetext', '1:40 / 3:20');
+    fireEvent.change(slider, { target: { value: '150' } });
+
+    expect(slider).toHaveAttribute('aria-valuetext', '2:30 / 3:20');
+    expect(onSeek).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the bubble on focus and clears it on blur', () => {
+    const { container } = render(<MiniPlayer player={progressPlayer(100, 200)} isPlaying onToggle={() => {}} onSeek={() => {}} />);
+    const slider = screen.getByRole('slider', { name: '播放进度' });
+    expect(container.querySelector('.mini-progress-bubble')).not.toBeInTheDocument();
+
+    fireEvent.focus(slider);
+    const bubble = container.querySelector('.mini-progress-bubble');
+    expect(bubble).toBeInTheDocument();
+    expect(bubble).toHaveTextContent('1:40 / 3:20');
+    expect(bubble.style.getPropertyValue('--bubble-left')).toBe('50%');
+
+    fireEvent.change(slider, { target: { value: '150' } });
+    expect(bubble).toHaveTextContent('2:30 / 3:20');
+    expect(bubble.style.getPropertyValue('--bubble-left')).toBe('75%');
+
+    fireEvent.blur(slider);
+    expect(container.querySelector('.mini-progress-bubble')).not.toBeInTheDocument();
+  });
+
+  it('clamps the bubble position at the start and end of the track', () => {
+    const { container } = render(<MiniPlayer player={progressPlayer(0, 200)} isPlaying onToggle={() => {}} onSeek={() => {}} />);
+    const slider = screen.getByRole('slider', { name: '播放进度' });
+
+    fireEvent.focus(slider);
+    expect(container.querySelector('.mini-progress-bubble').style.getPropertyValue('--bubble-left')).toBe('0%');
+
+    fireEvent.change(slider, { target: { value: '200' } });
+    expect(container.querySelector('.mini-progress-bubble').style.getPropertyValue('--bubble-left')).toBe('100%');
+  });
+});
