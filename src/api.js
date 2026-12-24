@@ -3,6 +3,7 @@ import { getCustomEpisodes } from './customAlbums.js';
 const BASE = 'https://gateway-front-external.nio.com/moat/100914/v2/audio/list';
 const DAYTIME_PAGE_SIZE = 87;
 const DAYTIME_SHORT_LIST = 30;
+export const DAYTIME_REFRESH_MS = 60_000;
 const DAYTIME_BASE = `https://gateway-front-external.nio.com/moat/100914/v3/radio/list?pageSize=${DAYTIME_PAGE_SIZE}`;
 const FETCH_TIMEOUT_MS = 8000;
 const EPISODE_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -54,6 +55,52 @@ function mapDaytimeEpisode(ep) {
     albumPic: ep.albumPic || ep.audioPic || '',
     onlineTime: ep.onlineTime ?? ep.updateTime,
   });
+}
+
+function liveStreamUrl(address) {
+  const url = typeof address === 'string' ? address : address?.hlsUrl || address?.url;
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('//')) return 'https:' + trimmed;
+  if (!/^https?:\/\//i.test(trimmed)) return '';
+  return normalizeAudioUrl(trimmed);
+}
+
+function splitRadioList(items, now) {
+  const episodes = [];
+  const streams = new Map();
+  for (const item of items) {
+    const episode = mapDaytimeEpisode(item);
+    const replay = Number(item.isReplay) === 1 || item.isReplay === 'true';
+    if (replay || (!item.liveAddress && item.liveState == null && !item.liveStartTime)) {
+      episodes.push(episode);
+      continue;
+    }
+
+    const state = String(item.liveState ?? '').trim().toLowerCase();
+    const timestamp = Number(item.liveStartTime) || 0;
+    const scale = timestamp > 0 && timestamp < 1e12 ? 1000 : 1;
+    const start = timestamp * scale;
+    const duration = Number(item.liveDuration) * scale;
+    const scheduled = start > 0 && duration > 0;
+    const outsideWindow = start > now || (scheduled && start + duration <= now);
+    const inactive = ['ended', 'finished', 'offline', 'replay', 'upcoming', 'scheduled', 'preview'].includes(state);
+    const audioUrl = liveStreamUrl(item.liveAddress);
+    // Numeric status codes are not documented. Prefer the stream and its broadcast window.
+    if (!inactive && !outsideWindow && (audioUrl || state === 'live' || scheduled)) {
+      const id = episode.id ?? `live-${start}-${episode.title}`;
+      streams.set(String(id), {
+        ...episode,
+        id,
+        albumPic: item.audioPic || episode.albumPic,
+        audioUrl,
+        playbackMode: 'live',
+      });
+    } else if (episode.audioUrl) {
+      episodes.push(episode);
+    }
+  }
+  return { episodes, liveEpisodes: [...streams.values()] };
 }
 
 async function requestEpisodes(albumId, page, pageSize, fetchImpl) {
@@ -129,7 +176,7 @@ async function requestDaytimeEpisodes(fetchImpl) {
   try {
     let response;
     try {
-      response = await fetchImpl(DAYTIME_BASE, { method: 'GET', signal: ctrl.signal });
+      response = await fetchImpl(DAYTIME_BASE, { method: 'GET', cache: 'no-store', signal: ctrl.signal });
     } catch (error) {
       if (error?.name === 'AbortError') {
         throw new ApiError('TIMEOUT', '请求超时', error);
@@ -156,7 +203,7 @@ async function requestDaytimeEpisodes(fetchImpl) {
     const first = result[0] || {};
     const metadata = payload?.other?.dcvId || first.dcvId || {};
     return {
-      episodes: result.map(mapDaytimeEpisode),
+      ...splitRadioList(result, Number(payload.serverTime) || Date.now()),
       date: metadata.date || '',
       schemeId: metadata.schemeId,
       clockId: first.clockId,
@@ -171,21 +218,18 @@ export async function getDaytimeEpisodes(fetchImpl = globalThis.fetch) {
   daytimeCache = null;
   if (daytimeRequest) return daytimeRequest;
 
+  const expiresAt = Date.now() + DAYTIME_REFRESH_MS;
   const request = requestDaytimeEpisodes(fetchImpl)
     .then(result => {
-      const previous = daytimeLastGood;
-      const tooShort = previous?.episodes.length >= DAYTIME_SHORT_LIST
-        && result.episodes.length > 0
+      // A short list can still carry a fresh live start or end signal.
+      const tooShort = daytimeLastGood?.length >= DAYTIME_SHORT_LIST
         && result.episodes.length < DAYTIME_SHORT_LIST;
-      if (tooShort) {
-        daytimeCache = { value: previous, expiresAt: Date.now() + EPISODE_CACHE_TTL_MS };
-        return previous;
+      const value = tooShort ? { ...result, episodes: daytimeLastGood } : result;
+      if (value.episodes.length) daytimeLastGood = value.episodes;
+      if (value.episodes.length || value.liveEpisodes.length) {
+        daytimeCache = { value, expiresAt };
       }
-      if (result.episodes.length) {
-        daytimeCache = { value: result, expiresAt: Date.now() + EPISODE_CACHE_TTL_MS };
-        daytimeLastGood = result;
-      }
-      return result;
+      return value;
     })
     .finally(() => {
       daytimeRequest = null;

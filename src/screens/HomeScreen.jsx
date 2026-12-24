@@ -9,7 +9,7 @@ import { formatDuration } from '../format';
 import { syncIosStatusBar } from '../iosSupport';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
 
-export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
   const recommendationRef = useRef(null);
   const headerRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
@@ -36,9 +36,15 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
       episodes: [...daytimeEpisodes, ...dailyEpisodes.filter(episode => !daytimeIds.has(String(episode.id)))],
     };
   }, [catalog.albums, daytimeEpisodes, now]);
-  const recommendation = selection.episodes[0];
+  const { recordings, episodes } = useMemo(() => {
+    if (!liveEpisodes?.length) return { recordings: selection.episodes, episodes: selection.episodes };
+    const liveIds = new Set(liveEpisodes.map(episode => String(episode.id)));
+    const recordings = selection.episodes.filter(episode => !liveIds.has(String(episode.id)));
+    return { recordings, episodes: [...liveEpisodes, ...recordings] };
+  }, [selection.episodes, liveEpisodes]);
+  const recommendation = recordings[0];
   const playingRecommendation = Boolean(recommendation && player.currentEpisode?.id === recommendation.id);
-  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(selection.episodes, 20);
+  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(episodes, 20);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,7 +70,10 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
     };
   }, [scrolled]);
 
-  const handlePlay = useCallback(item => onPlay(item, selection.episodes), [onPlay, selection.episodes]);
+  const handlePlay = useCallback(item => {
+    if (item.playbackMode === 'live') return onPlayLive(item);
+    onPlay(item, recordings);
+  }, [onPlay, onPlayLive, recordings]);
   const progressFor = episode => {
     if (player.currentEpisode?.id === episode.id && player.durationSeconds > 0) {
       return Math.min((player.positionSeconds / player.durationSeconds) * 100, 100);
@@ -95,7 +104,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
           ) : <p>今天还没有新的节目</p>}
         </div>
         <Artwork src={recommendation?.albumPic} darkSrc={recommendation?.albumPicDark} alt="" className="recommendation-art" />
-        <button type="button" className="primary-button" disabled={!selection.episodes.length} onClick={() => (playingRecommendation ? onTogglePlayback() : onPlayAll(selection.episodes))}>
+        <button type="button" className="primary-button" disabled={!recordings.length} onClick={() => (playingRecommendation ? onTogglePlayback() : onPlayAll(recordings))}>
           {playingRecommendation
             ? player.isPlaying
               ? <><MorphIcon icon={Pause} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 暂停</>
@@ -107,13 +116,13 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
       <section className="updates-section" aria-labelledby="updates-title">
         <div className="section-heading-row">
           <h2 id="updates-title">{selection.heading}</h2>
-          <span className="section-count">{selection.episodes.length}</span>
+          <span className="section-count">{episodes.length}</span>
         </div>
-        {selection.episodes.length ? (
+        {episodes.length ? (
           <>
             <ul className="episode-list">
               {visibleEpisodes.map(episode => (
-                <EpisodeRow key={episode.id} episode={episode} onPlay={handlePlay} active={player.currentEpisode?.id === episode.id} progress={progressFor(episode)} />
+                <EpisodeRow key={episode.id} episode={episode} onPlay={handlePlay} active={(liveId ?? player.currentEpisode?.id) === episode.id} progress={progressFor(episode)} />
               ))}
             </ul>
             {hasMore ? <div ref={sentinelRef} className="load-more-sentinel" aria-hidden="true" /> : null}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('./catalog', async importOriginal => ({
   ...(await importOriginal()),
@@ -50,6 +50,14 @@ const daytimeEpisode = {
   audioUrl: 'https://cdn.example/daytime.aac',
 };
 
+const liveEpisode = {
+  id: 3,
+  title: '特别现场',
+  albumPic: 'https://cdn.example/live-cover.jpg',
+  playbackMode: 'live',
+  audioUrl: 'https://cdn.example/live.m3u8',
+};
+
 describe('daytime home playlist', () => {
   beforeEach(() => {
     window.history.replaceState({ nioDepth: 0 }, '', '/');
@@ -59,6 +67,45 @@ describe('daytime home playlist', () => {
   });
 
   afterEach(() => cleanup());
+
+  it('shows a live-only response, plays on request and restores the paused recording when it ends', async () => {
+    getDaytimeEpisodes
+      .mockResolvedValueOnce({ episodes: [daytimeEpisode], liveEpisodes: [] })
+      .mockResolvedValueOnce({ episodes: [], liveEpisodes: [liveEpisode] })
+      .mockResolvedValueOnce({ episodes: [], liveEpisodes: [] });
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<App />);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
+      const recording = container.querySelector('audio');
+      const pause = vi.spyOn(recording, 'pause');
+      await act(() => vi.advanceTimersByTimeAsync(60000));
+      const firstRow = container.querySelector('.episode-list .episode-row');
+      expect(within(firstRow).getByText('LIVE')).toBeVisible();
+      expect(firstRow).toHaveTextContent('特别现场');
+      expect(firstRow.querySelector('img')).toHaveAttribute('src', liveEpisode.albumPic);
+      expect(firstRow).not.toHaveTextContent('--:--');
+      expect(container.querySelector('.section-count')).toHaveTextContent('3');
+      expect(pause).not.toHaveBeenCalled();
+      fireEvent.click(within(firstRow).getByRole('button'));
+      expect(pause).toHaveBeenCalled();
+      expect(firstRow).toHaveClass('is-active');
+      const player = screen.getByRole('region', { name: '当前播放' });
+      expect(player).toHaveTextContent('特别现场');
+      expect(player.querySelector('img')).toHaveAttribute('src', liveEpisode.albumPic);
+      expect(within(player).queryByRole('slider')).toBeNull();
+      expect(player.querySelector('audio')).toHaveAttribute('src', liveEpisode.audioUrl);
+      expect(JSON.stringify(localStorage)).not.toContain(liveEpisode.audioUrl);
+      await act(() => vi.advanceTimersByTimeAsync(60000));
+      expect(screen.queryByText('LIVE')).toBeNull();
+      expect(container.querySelector('.section-count')).toHaveTextContent('2');
+      expect(screen.getByRole('region', { name: '当前播放' })).toHaveTextContent('日间节目');
+      expect(screen.getByRole('button', { name: '播放' })).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('uses the non-empty daytime list for the home queue', async () => {
     getDaytimeEpisodes.mockResolvedValue({

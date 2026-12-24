@@ -96,6 +96,7 @@ describe('audio API boundary', () => {
     });
 
     await expect(api.getDaytimeEpisodes(fetchImpl)).resolves.toEqual({
+      liveEpisodes: [],
       episodes: [{
         id: 297,
         title: 'Be Okay My Station',
@@ -113,6 +114,82 @@ describe('audio API boundary', () => {
       schemeId: 149,
       clockId: 1,
     });
+  });
+
+  it('separates live streams from recordings and keeps replay audio on demand', async () => {
+    const recording = { audioId: 8, audioName: '直播回放', aacPlayUrl192: 'http://cdn.example/replay.m4a' };
+    const broadcast = {
+      audioId: 7,
+      audioName: '特别节目',
+      albumPic: 'https://cdn.example/album.jpg',
+      audioPic: 'https://cdn.example/live.jpg',
+      liveState: 1,
+      liveAddress: 'http://cdn.example/radio.m3u8?channel=1',
+      liveStartTime: Date.now() - 60000,
+      liveDuration: 3600000,
+      isReplay: 0,
+      aacPlayUrl192: 'http://cdn.example/trailer.aac',
+    };
+    const fetchImpl = async () => responseFor([
+      { ...recording, liveState: null, liveAddress: null },
+      broadcast,
+      { ...broadcast, ...recording, audioId: 9, isReplay: 1, audioName: '现场回顾' },
+      { ...broadcast, audioId: 10, liveStartTime: Date.now() + 60000, aacPlayUrl192: null },
+      { ...broadcast, audioId: 11, liveStartTime: Date.now() - 7200000, aacPlayUrl192: null },
+      { ...broadcast, audioId: 12, liveState: 'ended', aacPlayUrl192: null },
+    ]);
+
+    const result = await api.getDaytimeEpisodes(fetchImpl);
+    expect(result.liveEpisodes).toHaveLength(1);
+    expect(result.liveEpisodes[0]).toMatchObject({
+      id: 7, title: '特别节目', albumPic: broadcast.audioPic,
+      audioUrl: 'https://cdn.example/radio.m3u8?channel=1', playbackMode: 'live',
+    });
+    expect(result.episodes.map(item => item.title)).toEqual(['直播回放', '现场回顾']);
+    expect(result.episodes[1].albumPic).toBe(broadcast.albumPic);
+    expect(result.episodes[1].audioUrl).toBe('https://cdn.example/replay.m4a');
+  });
+
+  it('uses album artwork for live programs without their own cover', async () => {
+    const albumPic = 'https://cdn.example/album.jpg';
+    const result = await api.getDaytimeEpisodes(async () => responseFor([
+      { audioId: 42, albumPic, audioPic: null, liveAddress: 'https://cdn.example/live.aac' },
+    ]));
+    expect(result.liveEpisodes[0].albumPic).toBe(albumPic);
+  });
+
+  it('keeps a single active broadcast when times are in seconds and the audio id is absent', async () => {
+    const broadcast = {
+      audioName: '现场联线', liveStartTime: Math.floor(Date.now() / 1000) - 60, liveDuration: 3600,
+      liveAddress: { hlsUrl: '//cdn.example/live.m3u8' },
+    };
+    const result = await api.getDaytimeEpisodes(async () => responseFor([broadcast, broadcast]));
+    expect(result.liveEpisodes).toMatchObject([{
+      id: expect.any(String), title: '现场联线', audioUrl: 'https://cdn.example/live.m3u8',
+    }]);
+  });
+
+  it('updates live status even when protecting a full playlist from a short response', async () => {
+    vi.useFakeTimers();
+    try {
+      const recordings = Array.from({ length: 40 }, (_, index) => ({ audioId: index + 1 }));
+      const fetchImpl = vi.fn()
+        .mockResolvedValueOnce(responseFor(recordings))
+        .mockResolvedValueOnce(responseFor([{ audioId: 99, audioName: '电台直播', liveAddress: 'https://cdn.example/live.aac' }]))
+        .mockResolvedValueOnce(responseFor([{ audioId: 42 }]));
+
+      await api.getDaytimeEpisodes(fetchImpl);
+      vi.advanceTimersByTime(60000);
+      const during = await api.getDaytimeEpisodes(fetchImpl);
+      expect(during.liveEpisodes).toMatchObject([{ title: '电台直播' }]);
+      expect(during.episodes).toHaveLength(40);
+      vi.advanceTimersByTime(60000);
+      const after = await api.getDaytimeEpisodes(fetchImpl);
+      expect(after.liveEpisodes).toEqual([]);
+      expect(after.episodes).toHaveLength(40);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps the previous daytime list when a later page is suspiciously short', async () => {
@@ -168,10 +245,9 @@ describe('audio API boundary', () => {
     const second = api.getDaytimeEpisodes(fetchImpl);
     release();
 
-    await expect(Promise.all([first, second])).resolves.toEqual([
-      { episodes: [{ id: 1, title: '日间节目', albumId: undefined, albumName: '', albumPic: '', albumDesc: '', host: '', duration: undefined, onlineTime: undefined, audioUrl: '', fileSize: undefined }], date: '', schemeId: undefined, clockId: undefined },
-      { episodes: [{ id: 1, title: '日间节目', albumId: undefined, albumName: '', albumPic: '', albumDesc: '', host: '', duration: undefined, onlineTime: undefined, audioUrl: '', fileSize: undefined }], date: '', schemeId: undefined, clockId: undefined },
-    ]);
+    const [result, duplicate] = await Promise.all([first, second]);
+    expect(result).toMatchObject({ liveEpisodes: [], episodes: [{ id: 1, title: '日间节目' }] });
+    expect(duplicate).toBe(result);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 

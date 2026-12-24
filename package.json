@@ -16,6 +16,7 @@
     "catalog": "node scripts/generate-catalog.mjs"
   },
   "dependencies": {
+    "hls.js": "1.7.5",
     "lucide": "1.33.0",
     "lucide-react": "1.33.0",
     "morphicons": "1.7.0",

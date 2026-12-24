@@ -5,19 +5,25 @@ import { Artwork } from './Artwork';
 import { formatDate, formatDuration } from '../format';
 
 export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, progress = 0, action, mainLabel }) {
+  const live = episode.playbackMode === 'live';
   return (
     <li className={`episode-row${active ? ' is-active' : ''}`} data-episode-id={episode.id}>
-      <button type="button" className="episode-main" aria-label={mainLabel} onClick={() => onPlay(episode)}>
+      <button type="button" className="episode-main" aria-label={mainLabel} disabled={live && !episode.audioUrl} onClick={() => onPlay(episode)}>
         <Artwork src={episode.albumPic} darkSrc={episode.albumPicDark} alt="" className="episode-art" />
         <span className="episode-copy">
-          <span className="episode-title">{episode.title}</span>
+          <span className="episode-title">{live ? <span className="live-badge">LIVE</span> : null}{episode.title}</span>
           <span className="episode-meta">
             <span>{episode.albumName || 'NIO Radio'}</span>
-            <span className="meta-divider" aria-hidden="true">|</span>
-            <Clock3 size={14} aria-hidden="true" />
-            <span>{formatDuration(episode.duration)}</span>
-            {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{formatDate(episode.onlineTime)}</span></> : null}
-            {progress > 0 ? <span className="episode-progress-label">已听{Math.round(progress)}%</span> : null}
+            {live && !episode.audioUrl ? <span>暂无音源</span> : null}
+            {!live ? (
+              <>
+                <span className="meta-divider" aria-hidden="true">|</span>
+                <Clock3 size={14} aria-hidden="true" />
+                <span>{formatDuration(episode.duration)}</span>
+                {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{formatDate(episode.onlineTime)}</span></> : null}
+                {progress > 0 ? <span className="episode-progress-label">已听{Math.round(progress)}%</span> : null}
+              </>
+            ) : null}
           </span>
         </span>
       </button>

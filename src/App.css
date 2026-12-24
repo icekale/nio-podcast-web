@@ -218,6 +218,18 @@ h1, h2, p { margin: 0; }
 .episode-art { width: 4.25rem; height: 4.25rem; border-radius: var(--radius-sm); }
 .episode-copy, .album-result-copy, .queue-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .episode-title, .queue-copy strong { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: 1rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.live-badge {
+  display: inline-block;
+  margin-right: 0.45rem;
+  padding: 0.1rem 0.32rem;
+  border-radius: 0.25rem;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: 0.1rem;
+}
 .episode-meta, .queue-copy span { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin-top: var(--space-2); color: var(--muted); font-size: 0.78rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .meta-divider { color: var(--line); }
 .episode-progress-label { color: var(--teal-dark); }
