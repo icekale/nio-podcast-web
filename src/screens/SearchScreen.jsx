@@ -1,13 +1,18 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Search, X } from 'lucide-react';
 import { sortAlbumsForDirectory } from '../catalog';
 import { AlbumResults } from '../components/AlbumResults';
+import { CatalogNotice } from '../components/CatalogNotice';
 import { CategorySections } from '../components/CategorySections';
 
-export const SearchScreen = memo(function SearchScreen({ catalog, searchQuery = '', onBack, onQueryChange, onOpenAlbum, pinnedFirst = false, favoriteIds, onToggleFavorite }) {
+export const SearchScreen = memo(function SearchScreen({ catalog, searchQuery = '', onBack, onQueryChange, onOpenAlbum, pinnedFirst = false, favoriteIds, onToggleFavorite, stale = false, refreshing = false, catalogError = null, onRetry }) {
   const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
   const inputRef = useRef(null);
   const searching = debouncedQuery.trim().length > 0;
+  const clearQuery = useCallback(() => {
+    onQueryChange('');
+    window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [onQueryChange]);
   const filtered = useMemo(() => {
     if (!searching) return [];
     const base = pinnedFirst ? sortAlbumsForDirectory(catalog.albums, favoriteIds) : catalog.albums;
@@ -29,8 +34,9 @@ export const SearchScreen = memo(function SearchScreen({ catalog, searchQuery = 
       <header className="top-bar">
         <button type="button" className="icon-button" aria-label="返回" onClick={onBack}><ArrowLeft size={25} /></button>
         <div className="search-field-wrap"><Search size={18} aria-hidden="true" /><input ref={inputRef} type="search" value={searchQuery} onChange={event => onQueryChange(event.target.value)} aria-label="搜索专辑" placeholder="搜索专辑" /></div>
-        {searchQuery ? <button type="button" className="icon-button" aria-label="清空搜索" onClick={() => onQueryChange('')}><X size={20} /></button> : <span className="icon-button-spacer" />}
+        {searchQuery ? <button type="button" className="icon-button" aria-label="清空搜索" onClick={clearQuery}><X size={20} /></button> : <span className="icon-button-spacer" />}
       </header>
+      <CatalogNotice stale={stale} refreshing={refreshing} catalogError={catalogError} onRetry={onRetry} />
       <section className="search-results">
         <div className="section-heading-row"><h1>全部专辑</h1><span key={searching ? filtered.length : catalog.albums.length} className="section-count" aria-live="polite">{searching ? filtered.length : catalog.albums.length}</span></div>
         {searching ? (

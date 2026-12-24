@@ -13,7 +13,7 @@ export function unsupportedAudioMessage(url) {
   return isOggUrl(url) ? '此设备不支持该音频格式' : '音频暂时无法播放，请稍后重试';
 }
 
-export function applyEpisodeToAudio(audio, episode, { play = false, seekSeconds = null } = {}) {
+export function applyEpisodeToAudio(audio, episode, { play = false, seekSeconds = null, forceReload = false } = {}) {
   if (!audio) return undefined;
   if (!episode?.audioUrl) {
     audio.pause();
@@ -21,7 +21,12 @@ export function applyEpisodeToAudio(audio, episode, { play = false, seekSeconds 
     audio.load();
     return undefined;
   }
-  const already = audio.getAttribute('src') === episode.audioUrl || audio.src === episode.audioUrl;
+  if (forceReload) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }
+  const already = !forceReload && (audio.getAttribute('src') === episode.audioUrl || audio.src === episode.audioUrl);
   if (!already) {
     audio.setAttribute('src', episode.audioUrl);
     audio.src = episode.audioUrl;
