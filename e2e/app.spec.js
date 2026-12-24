@@ -177,4 +177,27 @@ test.describe('app smoke', () => {
     await expect(page.getByRole('heading', { name: '全部专辑' })).toBeVisible();
     await expect(page).toHaveURL(/\/search$/);
   });
+
+  test('search field shows a focus ring and keeps focus after clearing', async ({ page }) => {
+    await page.goto('/search');
+    const input = page.getByRole('searchbox', { name: '搜索专辑' });
+    await expect(input).toBeVisible();
+    await input.focus();
+    await expect(input).toBeFocused();
+
+    const outline = await page.locator('.search-field-wrap').evaluate(element => {
+      const style = getComputedStyle(element);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    expect(outline.style).not.toBe('none');
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+
+    await input.fill('NIO');
+    const clear = page.getByRole('button', { name: '清空搜索' });
+    await expect(clear).toBeVisible();
+    await clear.click();
+
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+  });
 });

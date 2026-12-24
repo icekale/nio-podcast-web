@@ -145,4 +145,63 @@ describe('catalog loading shell', () => {
     if (visibility) Object.defineProperty(document, 'visibilityState', visibility);
     vi.useRealTimers();
   });
+
+  it('shows the stale catalog notice above every directory screen', async () => {
+    const catalog = { generatedAt: Date.now(), albums: [{ id: 1, name: '目录', latestEpisode: { id: 1, title: '旧节目', onlineTime: 1, duration: 60000, audioUrl: 'https://cdn.example/1.aac' } }] };
+    loadCatalog.mockReset().mockResolvedValue({ catalog, stale: true });
+
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByText('旧节目').length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+
+    fireEvent.click(screen.getByRole('button', { name: '专辑收藏' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '专辑收藏' })).toBeInTheDocument());
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+
+    fireEvent.click(screen.getByRole('button', { name: '返回主页' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '今日推荐' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: '全部专辑' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '全部专辑' })).toBeInTheDocument());
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+
+    fireEvent.click(screen.getByRole('button', { name: '搜索' }));
+    await waitFor(() => expect(screen.getByRole('searchbox', { name: '搜索专辑' })).toBeInTheDocument());
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+  });
+
+  it('keeps the catalog error notice across directory screens', async () => {
+    const now = 1_000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const catalog = { generatedAt: 1, albums: [{ id: 1, name: '目录', latestEpisode: { id: 1, title: '旧节目', onlineTime: 1, duration: 60000, audioUrl: 'https://cdn.example/1.aac' } }] };
+    loadCatalog.mockReset().mockResolvedValueOnce({ catalog, stale: false }).mockRejectedValueOnce(new Error('offline'));
+
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByText('旧节目').length).toBeGreaterThan(0));
+    nowSpy.mockReturnValue(now + 5 * 60 * 1000 + 1);
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('目录刷新失败，继续使用缓存内容'));
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '专辑收藏' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '专辑收藏' })).toBeInTheDocument());
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('目录刷新失败，继续使用缓存内容');
+
+    fireEvent.click(screen.getByRole('button', { name: '返回主页' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '今日推荐' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: '全部专辑' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: '全部专辑' })).toBeInTheDocument());
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '搜索' }));
+    await waitFor(() => expect(screen.getByRole('searchbox', { name: '搜索专辑' })).toBeInTheDocument());
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('目录刷新失败，继续使用缓存内容');
+    nowSpy.mockRestore();
+  });
 });

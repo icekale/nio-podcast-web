@@ -1,8 +1,9 @@
 import { memo, useMemo } from 'react';
 import { ArrowLeft, Heart } from 'lucide-react';
 import { AlbumResults } from '../components/AlbumResults';
+import { CatalogNotice } from '../components/CatalogNotice';
 
-export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse }) {
+export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
   const favorites = useMemo(() => {
     const byId = new Map(catalog.albums.map(album => [Number(album.id), album]));
     return favoriteIds.map(Number).filter(id => byId.has(id)).map(id => byId.get(id));
@@ -14,6 +15,7 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favorite
         <span className="top-title">专辑收藏</span>
         <span className="icon-button-spacer" />
       </header>
+      <CatalogNotice stale={stale} refreshing={refreshing} catalogError={catalogError} onRetry={onRetry} />
       <section className="search-results" aria-labelledby="favorites-title">
         <div className="section-heading-row"><h1 id="favorites-title">专辑收藏</h1><span className="section-count">{favorites.length}</span></div>
         {updatedAlbums.length ? (

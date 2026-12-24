@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SearchScreen } from './SearchScreen';
 
@@ -36,5 +37,24 @@ describe('SearchScreen focus', () => {
     stubMatchMedia(true);
     render(<SearchScreen catalog={catalog} onBack={() => {}} onQueryChange={() => {}} onOpenAlbum={() => {}} />);
     expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: '搜索专辑' }));
+  });
+
+  it('returns focus to the input after clearing the query', async () => {
+    stubMatchMedia(false);
+    function ControlledSearch() {
+      const [query, setQuery] = useState('NIO');
+      return <SearchScreen catalog={catalog} searchQuery={query} onBack={() => {}} onQueryChange={setQuery} onOpenAlbum={() => {}} />;
+    }
+    render(<ControlledSearch />);
+    const input = screen.getByRole('searchbox', { name: '搜索专辑' });
+    const clear = screen.getByRole('button', { name: '清空搜索' });
+    clear.focus();
+    expect(clear).toHaveFocus();
+
+    fireEvent.click(clear);
+
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('button', { name: '清空搜索' })).not.toBeInTheDocument();
   });
 });

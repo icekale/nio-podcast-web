@@ -4,6 +4,7 @@ import { Pause, Play } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { selectHomeEpisodes } from '../catalog';
 import { Artwork } from '../components/Artwork';
+import { CatalogNotice } from '../components/CatalogNotice';
 import { EpisodeRow } from '../components/EpisodeRow';
 import { formatDuration } from '../format';
 import { syncIosStatusBar } from '../iosSupport';
@@ -91,6 +92,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
           <button type="button" className={`icon-button${updatesCount > 0 ? ' has-update' : ''}`} aria-label="专辑收藏" onClick={onOpenFavorites}><Heart size={21} /></button>
         </div>
       </header>
+      <CatalogNotice stale={stale} refreshing={refreshing} catalogError={catalogError} onRetry={onRetry} />
 
       <section ref={recommendationRef} className="recommendation-panel" aria-labelledby="recommendation-title">
         <div className="recommendation-copy">
@@ -130,7 +132,6 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
           </>
         ) : <div className="empty-state">暂无可播放的节目</div>}
       </section>
-      {(stale || refreshing || catalogError) ? <div className="notice-bar" role={catalogError ? 'alert' : 'status'}>{refreshing ? '正在刷新目录…' : catalogError ? '目录刷新失败，继续使用缓存内容' : '显示的是上次缓存的目录'} <button type="button" onClick={onRetry}>{refreshing ? '刷新中' : '刷新目录'}</button></div> : null}
     </div>
   );
 });

@@ -42,6 +42,17 @@ describe('applyEpisodeToAudio', () => {
     applyEpisodeToAudio(audio, { audioUrl: 'https://cdn.example/1.m4a' }, { play: true });
     expect(load).not.toHaveBeenCalled();
   });
+
+  it('reloads the same src when forceReload is set', () => {
+    const audio = document.createElement('audio');
+    audio.setAttribute('src', 'https://cdn.example/1.m4a');
+    const load = vi.spyOn(audio, 'load');
+    const play = vi.spyOn(audio, 'play').mockResolvedValue();
+    applyEpisodeToAudio(audio, { audioUrl: 'https://cdn.example/1.m4a' }, { play: true, forceReload: true });
+    expect(load).toHaveBeenCalled();
+    expect(audio.getAttribute('src')).toBe('https://cdn.example/1.m4a');
+    expect(play).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('syncIosStatusBar', () => {

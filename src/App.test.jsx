@@ -423,6 +423,52 @@ describe('mobile app shell', () => {
     expect(screen.getByRole('button', { name: '播放' })).toBeInTheDocument();
   });
 
+  it('reloads audio and restores the saved position when retrying a playback error', async () => {
+    const playable = episode(1, '第一集');
+    localStorage.setItem('nio_player_state_v2', JSON.stringify({
+      version: 2,
+      queue: [playable],
+      queueIndex: 0,
+      currentEpisode: playable,
+      positionSeconds: 42,
+      durationSeconds: 120,
+      history: [],
+      updatedAt: Date.now(),
+    }));
+    render(<App initialCatalog={catalog} />);
+    const audio = document.querySelector('audio');
+    await waitFor(() => expect(audio.getAttribute('src')).toBe(playable.audioUrl));
+    Object.defineProperty(audio, 'currentTime', { configurable: true, writable: true, value: 0 });
+    const load = vi.spyOn(audio, 'load');
+    const setAttribute = vi.spyOn(audio, 'setAttribute');
+    const removeAttribute = vi.spyOn(audio, 'removeAttribute');
+    const play = vi.spyOn(audio, 'play').mockResolvedValue();
+
+    fireEvent.error(audio);
+    expect(await screen.findByRole('alert')).toHaveTextContent('音频加载失败，请检查网络后重试');
+
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+
+    await waitFor(() => expect(load).toHaveBeenCalled());
+    expect(removeAttribute).toHaveBeenCalledWith('src');
+    expect(setAttribute).toHaveBeenCalledWith('src', playable.audioUrl);
+    expect(audio.getAttribute('src')).toBe(playable.audioUrl);
+    expect(play).toHaveBeenCalled();
+    expect(audio.currentTime).toBe(42);
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+
+    load.mockClear();
+    setAttribute.mockClear();
+    play.mockClear();
+    fireEvent.error(audio);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    await waitFor(() => expect(load).toHaveBeenCalled());
+    expect(setAttribute).toHaveBeenCalledWith('src', playable.audioUrl);
+    expect(play).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
   it('stops and removes the audio source when the last queue item is removed', async () => {
     render(<App initialCatalog={catalog} />);
     fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
