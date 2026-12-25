@@ -54,7 +54,7 @@ async function renderPlayingPlayer() {
   return player;
 }
 
-describe('collapsible mobile mini player', () => {
+describe('hideable mobile mini player', () => {
   beforeEach(() => {
     window.history.replaceState({ nioDepth: 0 }, '', '/');
     window.localStorage.clear();
@@ -69,40 +69,40 @@ describe('collapsible mobile mini player', () => {
     vi.restoreAllMocks();
   });
 
-  it('collapses after scrolling down past the threshold and expands on scroll up', async () => {
+  it('hides after scrolling down past the threshold and shows on scroll up', async () => {
     const player = await renderPlayingPlayer();
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
 
     scrollTo(20);
     scrollTo(40);
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
 
     scrollTo(100);
-    expect(player).toHaveClass('is-collapsed');
+    expect(player).toHaveClass('is-hidden');
 
     scrollTo(90);
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
   });
 
-  it('stays expanded at the top of the page', async () => {
+  it('stays visible at the top of the page', async () => {
     const player = await renderPlayingPlayer();
     scrollTo(80);
-    expect(player).toHaveClass('is-collapsed');
+    expect(player).toHaveClass('is-hidden');
 
     scrollTo(0);
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
   });
 
-  it('does not collapse on desktop layout', async () => {
+  it('does not hide on desktop layout', async () => {
     mockDesktopLayout(true);
     const player = await renderPlayingPlayer();
 
     scrollTo(200);
 
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
   });
 
-  it('stays expanded while the episode is loading', async () => {
+  it('stays visible while the episode is loading', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => new Promise(() => {}));
     render(<App initialCatalog={catalog} />);
     fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
@@ -111,10 +111,10 @@ describe('collapsible mobile mini player', () => {
 
     scrollTo(200);
 
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
   });
 
-  it('stays expanded while a player control has keyboard focus', async () => {
+  it('stays visible while a player control has keyboard focus', async () => {
     const player = await renderPlayingPlayer();
     const keyboardFocus = {
       closest: selector => (selector === '.mini-player' ? player : null),
@@ -123,10 +123,10 @@ describe('collapsible mobile mini player', () => {
     vi.spyOn(document, 'activeElement', 'get').mockReturnValue(keyboardFocus);
 
     scrollTo(200);
-    expect(player).not.toHaveClass('is-collapsed');
+    expect(player).not.toHaveClass('is-hidden');
   });
 
-  it('still collapses after a player control was only tapped', async () => {
+  it('still hides after a player control was only tapped', async () => {
     const player = await renderPlayingPlayer();
     const tappedFocus = {
       closest: selector => (selector === '.mini-player' ? player : null),
@@ -135,17 +135,17 @@ describe('collapsible mobile mini player', () => {
     vi.spyOn(document, 'activeElement', 'get').mockReturnValue(tappedFocus);
 
     scrollTo(200);
-    expect(player).toHaveClass('is-collapsed');
+    expect(player).toHaveClass('is-hidden');
   });
 
-  it('expands again after navigating to another screen', async () => {
+  it('shows again after navigating to another screen', async () => {
     const player = await renderPlayingPlayer();
     scrollTo(100);
-    expect(player).toHaveClass('is-collapsed');
+    expect(player).toHaveClass('is-hidden');
 
     fireEvent.click(screen.getByRole('button', { name: '全部专辑' }));
     await screen.findByRole('heading', { name: '全部专辑' });
 
-    await waitFor(() => expect(screen.getByRole('region', { name: '当前播放' })).not.toHaveClass('is-collapsed'));
+    await waitFor(() => expect(screen.getByRole('region', { name: '当前播放' })).not.toHaveClass('is-hidden'));
   });
 });
