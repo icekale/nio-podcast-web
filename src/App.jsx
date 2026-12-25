@@ -37,7 +37,7 @@ import { MiniPlayer } from './components/MiniPlayer';
 import { QueueSheet } from './components/QueueSheet';
 import { applyEpisodeToAudio, canPlayAudioUrl, unsupportedAudioMessage } from './iosSupport';
 import { useDesktopLayout } from './hooks/useDesktopLayout';
-import { useScrollCollapse } from './hooks/useScrollCollapse';
+import { useScrollHidden } from './hooks/useScrollHidden';
 import { AlbumScreen } from './screens/AlbumScreen';
 import { AlbumsScreen } from './screens/AlbumsScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
@@ -125,7 +125,7 @@ export default function App({ initialCatalog = null }) {
   const sleepTimerRef = useRef(sleepTimer);
   const sleepTimeoutRef = useRef(null);
   const playerLoading = playbackStatus === 'loading' || playbackStatus === 'buffering';
-  const playerCollapsed = useScrollCollapse({
+  const playerHidden = useScrollHidden({
     enabled: !desktopLayout && Boolean(player.currentEpisode) && playerVisible,
     resetKey: `${routeViewKey}|${player.currentEpisode?.id ?? ''}`,
     blocked: playerLoading || Boolean(audioError),
@@ -1102,7 +1102,7 @@ export default function App({ initialCatalog = null }) {
   // Keep the previous episode available while the desktop player exits.
   const backgroundInert = queuePresent ? true : undefined;
   // oxlint-disable-next-line react/refs
-  const miniPlayer = playerVisible ? <MiniPlayer player={player.currentEpisode ? player : { ...player, currentEpisode: lastEpisodeRef.current }} audioRef={audioRef} isPlaying={isPlaying} playbackStatus={playbackStatus} audioError={audioError} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} onToggle={togglePlayback} onAdjacent={playAdjacent} onRetry={retryPlayback} onOpenQueue={openQueue} queueButtonRef={queueButtonRef} onSeek={updatePosition} isClosing={playerClosing} collapsed={playerCollapsed} onExited={handlePlayerExited} inert={backgroundInert} /> : null;
+  const miniPlayer = playerVisible ? <MiniPlayer player={player.currentEpisode ? player : { ...player, currentEpisode: lastEpisodeRef.current }} audioRef={audioRef} isPlaying={isPlaying} playbackStatus={playbackStatus} audioError={audioError} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} onToggle={togglePlayback} onAdjacent={playAdjacent} onRetry={retryPlayback} onOpenQueue={openQueue} queueButtonRef={queueButtonRef} onSeek={updatePosition} isClosing={playerClosing} hidden={playerHidden} onExited={handlePlayerExited} inert={backgroundInert} /> : null;
 
   return (
     <main ref={appRef} className="app">

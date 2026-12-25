@@ -185,7 +185,7 @@ test.describe('app smoke', () => {
     expect(metrics.clearance).toBeGreaterThanOrEqual(8);
   });
 
-  test('mobile mini player collapses on scroll down and expands on scroll up', async ({ page }) => {
+  test('mobile mini player hides on scroll down and returns on scroll up', async ({ page }) => {
     await page.setViewportSize({ width: 380, height: 844 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /日间|今日更新|最新更新/ }).first()).toBeVisible();
@@ -193,23 +193,27 @@ test.describe('app smoke', () => {
     const player = page.locator('.mini-player');
     await expect(player).toBeVisible();
     const expandedHeight = (await player.boundingBox()).height;
+    expect(Math.abs((await player.boundingBox()).y + expandedHeight - (844 - 12))).toBeLessThanOrEqual(1);
 
     await page.goto('/albums');
     await expect(page.getByRole('heading', { name: '全部专辑' })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 600));
-    await expect(player).toHaveClass(/is-collapsed/);
-    await expect(page.locator('.mini-progress-row')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: '打开播放列表' })).toHaveCount(0);
-    await expect(page.locator('.mini-toggle')).toBeVisible();
-    const collapsedHeight = (await player.boundingBox()).height;
-    expect(collapsedHeight).toBeLessThanOrEqual(80);
-    expect(collapsedHeight).toBeLessThan(expandedHeight);
-    expect(Math.abs((await player.boundingBox()).y + collapsedHeight - (844 - 12))).toBeLessThanOrEqual(1);
+    await expect(player).toHaveClass(/is-hidden/);
+    await expect(player).toBeHidden();
+    await expect(player).toHaveAttribute('inert', /.*/);
+    await page.waitForTimeout(300);
+    const hiddenBox = await player.boundingBox();
+    expect(hiddenBox.y).toBeGreaterThanOrEqual(844);
 
     await page.evaluate(() => window.scrollTo(0, 400));
-    await expect(player).not.toHaveClass(/is-collapsed/);
+    await expect(player).not.toHaveClass(/is-hidden/);
+    await expect(player).toBeVisible();
     await expect(page.locator('.mini-progress-row input')).toBeVisible();
     await expect(page.getByRole('button', { name: '打开播放列表' })).toBeVisible();
+    await page.waitForTimeout(300);
+    const restored = await player.boundingBox();
+    expect(restored.height).toBeCloseTo(expandedHeight, 0);
+    expect(Math.abs(restored.y + restored.height - (844 - 12))).toBeLessThanOrEqual(1);
   });
 
   test('desktop favorites page renders', async ({ page }) => {
