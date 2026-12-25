@@ -81,7 +81,7 @@ function LaterPicker({ catalog, onBack, onAdd }) {
 }
 
 function AlbumPickerList({ albums, onSelect }) {
-  const { visibleAlbums, hasMore, loadMore, sentinelRef } = useVisibleAlbums(albums);
+  const { visibleAlbums, hasMore, loadMore, sentinelRef } = useVisibleAlbums(albums, undefined, 'later-picker');
   return (
     <ul className="album-results later-album-picker-list">
       {visibleAlbums.map(album => (

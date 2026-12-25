@@ -1,13 +1,21 @@
 export const FAVORITE_ALBUMS_STORAGE_KEY = 'nio_favorite_albums_v1';
 
-export function readFavoriteAlbums(storage = globalThis.localStorage) {
+export function parseFavoriteAlbums(raw) {
   try {
-    const parsed = JSON.parse(storage?.getItem(FAVORITE_ALBUMS_STORAGE_KEY) || '[]');
+    const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
     if (!Array.isArray(parsed)) return [];
     const ids = parsed
       .filter(item => item != null && item !== '' && Number.isFinite(Number(item)))
       .map(Number);
     return ids.filter((id, index) => ids.indexOf(id) === index);
+  } catch {
+    return [];
+  }
+}
+
+export function readFavoriteAlbums(storage = globalThis.localStorage) {
+  try {
+    return parseFavoriteAlbums(storage?.getItem(FAVORITE_ALBUMS_STORAGE_KEY) || '[]');
   } catch {
     return [];
   }

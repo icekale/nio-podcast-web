@@ -136,7 +136,7 @@ export function canResume(positionSeconds, durationSeconds) {
     && durationSeconds - positionSeconds >= 30;
 }
 
-export function serializePlayerState(state) {
+export function serializePlayerState(state, updatedAt = Number(state.updatedAt) || Date.now()) {
   return JSON.stringify({
     version: PLAYER_STATE_VERSION,
     currentEpisode: serializeEpisode(state.currentEpisode),
@@ -145,8 +145,14 @@ export function serializePlayerState(state) {
     positionSeconds: Number(state.positionSeconds) || 0,
     durationSeconds: Number(state.durationSeconds) || 0,
     history: uniqueEpisodes(state.history).slice(0, 100).map(serializeEpisode),
-    updatedAt: Date.now(),
+    updatedAt: Number(updatedAt) || 0,
   });
+}
+
+export function sameEpisodeList(previous, next) {
+  if (previous === next) return true;
+  if (!Array.isArray(previous) || !Array.isArray(next) || previous.length !== next.length) return false;
+  return JSON.stringify(previous) === JSON.stringify(next);
 }
 
 export function restorePlayerState(raw) {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Pause, Play } from 'lucide';
 import { canonicalD } from 'morphicons/dom';
 import { HomeScreen } from './HomeScreen';
@@ -161,6 +161,104 @@ describe('HomeScreen playback control', () => {
     rerender(<HomeScreen {...callbacks} catalog={catalog} player={player(true)} />);
 
     expect(container.querySelector('.primary-button path')?.getAttribute('d')).toBe(canonicalD(Pause));
+  });
+
+  it('shows an explicit live stop action instead of continue in the scrolled top bar', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal('scrollY', 0);
+    const onStopLive = vi.fn();
+    const onResume = vi.fn();
+    const liveEpisode = { ...episode, id: 3, title: '特别现场', playbackMode: 'live', audioUrl: 'https://cdn.example/live.m3u8' };
+    const { container } = render(<HomeScreen {...callbacks} onResume={onResume} onStopLive={onStopLive} catalog={catalog} player={player(false)} liveEpisodes={[liveEpisode]} liveId={3} />);
+    const panel = container.querySelector('.recommendation-panel');
+    const header = container.querySelector('.top-bar');
+    panel.getBoundingClientRect = () => ({ bottom: 55 });
+    header.getBoundingClientRect = () => ({ bottom: 56 });
+    vi.stubGlobal('scrollY', 300);
+    fireEvent.scroll(window);
+
+    const topBar = within(header);
+    expect(topBar.queryByRole('button', { name: /继续播放/ })).not.toBeInTheDocument();
+    fireEvent.click(topBar.getByRole('button', { name: '直播中 · 停止' }));
+
+    expect(onStopLive).toHaveBeenCalledTimes(1);
+    expect(onResume).not.toHaveBeenCalled();
+  });
+
+  it('keeps the continue action for a paused point episode when live is not active', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal('scrollY', 0);
+    const onStopLive = vi.fn();
+    const onResume = vi.fn();
+    const liveEpisode = { ...episode, id: 3, title: '特别现场', playbackMode: 'live', audioUrl: 'https://cdn.example/live.m3u8' };
+    const { container } = render(<HomeScreen {...callbacks} onResume={onResume} onStopLive={onStopLive} catalog={catalog} player={player(false)} liveEpisodes={[liveEpisode]} liveId={null} />);
+    const panel = container.querySelector('.recommendation-panel');
+    const header = container.querySelector('.top-bar');
+    panel.getBoundingClientRect = () => ({ bottom: 55 });
+    header.getBoundingClientRect = () => ({ bottom: 56 });
+    vi.stubGlobal('scrollY', 300);
+    fireEvent.scroll(window);
+
+    const topBar = within(header);
+    expect(topBar.queryByRole('button', { name: '直播中 · 停止' })).not.toBeInTheDocument();
+    fireEvent.click(topBar.getByRole('button', { name: /继续播放/ }));
+
+    expect(onResume).toHaveBeenCalledTimes(1);
+    expect(onStopLive).not.toHaveBeenCalled();
+  });
+
+  it('shows a loading state instead of pause on the recommendation control while loading', () => {
+    render(<HomeScreen {...callbacks} catalog={catalog} player={player(true)} playbackStatus="loading" />);
+
+    expect(screen.getByRole('button', { name: /加载中…/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '暂停' })).not.toBeInTheDocument();
+  });
+
+  it('keeps loaded rows, scroll and focus when the clock ticks or the tab becomes visible', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-25T04:00:00Z'));
+    try {
+      vi.stubGlobal('scrollY', 0);
+      const daytimeEpisodes = Array.from({ length: 45 }, (_, index) => ({ ...episode, id: index + 1, title: `节目${index + 1}` }));
+      const { container } = render(<HomeScreen {...callbacks} catalog={{ generatedAt: Date.now(), albums: [] }} daytimeEpisodes={daytimeEpisodes} player={player(false)} />);
+      fireEvent.click(screen.getByRole('button', { name: '加载更多' }));
+      fireEvent.click(screen.getByRole('button', { name: '加载更多' }));
+      expect(container.querySelectorAll('.episode-row')).toHaveLength(45);
+
+      const target = container.querySelectorAll('.episode-main')[34];
+      target.focus();
+      expect(document.activeElement).toBe(target);
+      vi.stubGlobal('scrollY', 1500);
+
+      act(() => { vi.advanceTimersByTime(60 * 1000); });
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(container.querySelectorAll('.episode-row')).toHaveLength(45);
+      expect(window.scrollY).toBe(1500);
+      expect(document.activeElement).toBe(target);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('refreshes the home selection when the Beijing calendar day rolls over', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-25T15:59:30Z'));
+    try {
+      const dailyEpisode = { ...episode, id: 1, title: '今日节目', onlineTime: Date.parse('2026-12-25T04:00:00Z') };
+      const catalogWithToday = {
+        generatedAt: Date.now(),
+        albums: [{ id: 1, name: 'NIO 精选', latestEpisode: dailyEpisode }],
+      };
+      render(<HomeScreen {...callbacks} catalog={catalogWithToday} player={player(false)} />);
+      expect(screen.getByRole('heading', { name: '今日更新' })).toBeInTheDocument();
+
+      act(() => { vi.advanceTimersByTime(60 * 1000); });
+
+      expect(screen.getByRole('heading', { name: '最新更新' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
 });

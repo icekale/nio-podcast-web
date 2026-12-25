@@ -150,6 +150,36 @@ describe('daytime home playlist', () => {
     expect(screen.queryByText('日间节目')).not.toBeInTheDocument();
   });
 
+  it('keeps loaded rows and focus when a refresh returns identical daytime content', async () => {
+    const episodes = Array.from({ length: 25 }, (_, index) => ({ ...daytimeEpisode, id: index + 10, title: `日间节目${index + 1}` }));
+    getDaytimeEpisodes.mockImplementation(() => Promise.resolve({ episodes: episodes.map(item => ({ ...item })), liveEpisodes: [] }));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-25T04:00:00Z'));
+    try {
+      const { container } = render(<App />);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(container.querySelectorAll('.episode-row')).toHaveLength(20);
+      fireEvent.click(screen.getByRole('button', { name: '加载更多' }));
+      expect(container.querySelectorAll('.episode-row')).toHaveLength(26);
+
+      const target = container.querySelectorAll('.episode-main')[21];
+      target.focus();
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 900 });
+
+      await act(() => vi.advanceTimersByTimeAsync(60000));
+      document.dispatchEvent(new Event('visibilitychange'));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+
+      expect(getDaytimeEpisodes.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(container.querySelectorAll('.episode-row')).toHaveLength(26);
+      expect(document.activeElement).toBe(target);
+      expect(window.scrollY).toBe(900);
+    } finally {
+      vi.useRealTimers();
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    }
+  });
+
   it('keeps the daytime list when a later refresh fails', async () => {
     const now = Date.now();
     const dateNow = vi.spyOn(Date, 'now').mockReturnValue(now);

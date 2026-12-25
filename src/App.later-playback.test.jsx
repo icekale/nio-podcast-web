@@ -217,9 +217,9 @@ describe('later playback integration', () => {
     fireEvent.click(await screen.findByRole('button', { name: '管理 专辑节目' }));
     fireEvent.click(screen.getByRole('menuitem', { name: '稍后播放' }));
 
-    expect(screen.getByRole('status')).toHaveTextContent('已添加到稍后播放');
+    expect(document.querySelector('.episode-action-notice')).toHaveTextContent('已添加到稍后播放');
     await vi.advanceTimersByTimeAsync(2400);
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(document.querySelector('.episode-action-notice')).not.toBeInTheDocument();
   });
 
   it('moves later items with keyboard-friendly menu actions', async () => {

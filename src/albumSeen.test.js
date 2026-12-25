@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ALBUM_SEEN_STORAGE_KEY, readAlbumsSeenAt, writeAlbumsSeenAt } from './albumSeen';
+import { ALBUM_SEEN_STORAGE_KEY, parseAlbumsSeenAt, readAlbumsSeenAt, writeAlbumsSeenAt } from './albumSeen';
 
 describe('album seen watermark', () => {
   beforeEach(() => {
@@ -21,6 +21,12 @@ describe('album seen watermark', () => {
     expect(readAlbumsSeenAt()).toBe(0);
     window.localStorage.setItem(ALBUM_SEEN_STORAGE_KEY, '-5');
     expect(readAlbumsSeenAt()).toBe(0);
+  });
+
+  it('parses storage event values and treats missing values as zero', () => {
+    expect(parseAlbumsSeenAt('1735660800000')).toBe(1735660800000);
+    expect(parseAlbumsSeenAt(null)).toBe(0);
+    expect(parseAlbumsSeenAt('garbage')).toBe(0);
   });
 
   it('survives unavailable storage', () => {

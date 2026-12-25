@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addLaterEpisode,
   moveLaterEpisode,
+  parseLaterEpisodes,
   readLaterEpisodes,
   removeLaterEpisode,
   writeLaterEpisodes,
@@ -74,6 +75,12 @@ describe('later playback state', () => {
     const many = Array.from({ length: 60 }, (_, index) => episode(index + 1));
     writeLaterEpisodes(many, storage);
     expect(readLaterEpisodes(storage).length).toBe(50);
+  });
+
+  it('parses storage event values and treats null as empty', () => {
+    expect(parseLaterEpisodes(JSON.stringify([episode(2), episode(1)])).map(item => item.id)).toEqual([2, 1]);
+    expect(parseLaterEpisodes(null)).toEqual([]);
+    expect(parseLaterEpisodes('{bad')).toEqual([]);
   });
 
   it('trims heavy fields from already-persisted legacy data on read', () => {

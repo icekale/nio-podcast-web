@@ -116,6 +116,12 @@ describe('player state', () => {
     expect(restored.currentEpisode.audioUrl).toBe('https://cdn.example/1.aac');
   });
 
+  it('preserves the state updatedAt when serializing', () => {
+    const state = { ...selectEpisode(createPlayerState(), episode(1)), updatedAt: 123456 };
+    expect(JSON.parse(serializePlayerState(state)).updatedAt).toBe(123456);
+    expect(JSON.parse(serializePlayerState(state, 999)).updatedAt).toBe(999);
+  });
+
   it('preserves loop playback and dark artwork across refresh', () => {
     const state = selectEpisode(createPlayerState(), {
       ...episode(1),

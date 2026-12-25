@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, CircleAlert, RotateCcw } from 'lucide-react';
 import { getEpisodes } from '../api';
 import { Artwork } from '../components/Artwork';
@@ -6,7 +6,7 @@ import { EpisodeRow, LaterEpisodeAction } from '../components/EpisodeRow';
 
 const MAX_DEEP_LINK_AUTO_PAGES = 10;
 
-export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack, onPlay, onAddLater }) {
+export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack, onPlay, onAddLater, onEpisodesRendered, currentEpisodeId = null, isPlaying = false, positionSeconds = 0, durationSeconds = 0 }) {
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,6 +40,13 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
     loadPage(1);
   }, [loadPage]);
 
+  const signaledAlbumRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!episodes.length || signaledAlbumRef.current === album.id) return;
+    signaledAlbumRef.current = album.id;
+    onEpisodesRendered?.();
+  }, [album.id, episodes.length, onEpisodesRendered]);
+
   // ponytail: bound automatic deep-link lookup to 10 pages; older links can continue manually.
   useEffect(() => {
     if (!episodeId || !episodes.length) return undefined;
@@ -71,7 +78,12 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
         <div className="album-intro"><Artwork src={album.imageUrl} darkSrc={album.imageUrlDark} alt="" className="album-hero-art" /><div><h2 id="album-episodes-title">节目列表</h2><p>{album.description || 'NIO Radio 精选内容'}</p></div></div>
         {error ? <div className="inline-error" role="alert"><CircleAlert size={18} /><span>节目加载失败，请检查网络后重试</span><button type="button" onClick={() => loadPage(retryPage ?? page)}><RotateCcw size={16} />重新加载</button></div> : null}
         {loading && !episodes.length ? <div className="loading-state" role="status">正在加载节目…</div> : null}
-        {episodes.length ? <ul className="episode-list album-episode-list">{episodes.map(episode => <EpisodeRow key={episode.id} episode={episode} onPlay={item => onPlay(item, episodes)} action={<LaterEpisodeAction episode={episode} onAdd={onAddLater} />} />)}</ul> : null}
+        {episodes.length ? <ul className="episode-list album-episode-list">{episodes.map(episode => {
+          const current = currentEpisodeId != null && String(currentEpisodeId) === String(episode.id);
+          const total = durationSeconds || (Number(episode.duration) || 0) / 1000;
+          const progress = current && total > 0 ? Math.min(Math.max((positionSeconds / total) * 100, 0), 100) : 0;
+          return <EpisodeRow key={episode.id} episode={episode} onPlay={item => onPlay(item, episodes)} active={current} isPlaying={isPlaying} progress={progress} action={<LaterEpisodeAction episode={episode} onAdd={onAddLater} />} />;
+        })}</ul> : null}
         {!loading && !error && !episodes.length ? <div className="empty-state">这个专辑还没有节目</div> : null}
         {hasMore && !loading ? <button type="button" className="secondary-button load-more-button" onClick={() => loadPage(page + 1)}>加载更多</button> : null}
         {loading && episodes.length ? <div className="loading-more" role="status">正在加载下一页…</div> : null}
