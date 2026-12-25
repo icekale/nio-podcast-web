@@ -1,6 +1,26 @@
 {
-  "generatedAt": 1798133563644,
+  "generatedAt": 1798168753822,
   "albums": [
+    {
+      "id": 673,
+      "name": "声动早咖啡",
+      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+      "host": "NIO Radio",
+      "episodeCount": 594,
+      "latestEpisode": {
+        "id": 1100750,
+        "title": "咖啡豆｜国内家具消费市场趋冷，为何这个品牌还能加速开店？",
+        "albumId": 673,
+        "albumName": "声动早咖啡",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
+        "host": "NIO Radio",
+        "duration": 925000,
+        "onlineTime": 1798153200000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/24/kE6Ncxx2QkbLzQot_AAC_192_1.m4a"
+      },
+      "category": "business"
+    },
     {
       "id": 5,
       "name": "资讯充电站·早间版",
@@ -767,7 +787,7 @@
       "description": "",
       "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/aRAd38L76UKuMQxbIh60k/kvUv0db8Iev_-q0geDA7F",
       "host": "NIO Radio",
-      "episodeCount": 6,
+      "episodeCount": 5,
       "latestEpisode": {
         "id": 1100746,
         "title": "AI开始“替你点外卖、订行程、办手续”：数字分身离我们还有多远？",
@@ -840,26 +860,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/24/HdChYmGFJTkGllcY_AAC_192_1.m4a"
       },
       "category": "news"
-    },
-    {
-      "id": 673,
-      "name": "声动早咖啡",
-      "description": "一个十五分钟的晨间仪式，轻松同步日常生活与商业世界。\n这是一档由声动活泼出品的清晨播客节目，在工作日的早晨，为你带来与日常生活息息相关的商业科技轻解读，开启能量满满新一天。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-      "host": "NIO Radio",
-      "episodeCount": 593,
-      "latestEpisode": {
-        "id": 1100709,
-        "title": "小红书计划上线众筹功能，耐克考虑与当家球星解约",
-        "albumId": 673,
-        "albumName": "声动早咖啡",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/fXW_JlBR7ltEYd3R6_2pK/zELRaGwHqyZKFy3tZOQA9",
-        "host": "NIO Radio",
-        "duration": 667000,
-        "onlineTime": 1798066800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/23/GPVnjM7KShbkT5ep_AAC_192_1.m4a"
-      },
-      "category": "business"
     },
     {
       "id": 147,
