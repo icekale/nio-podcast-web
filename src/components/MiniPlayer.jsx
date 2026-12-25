@@ -7,7 +7,7 @@ import { Artwork } from './Artwork';
 import { formatClock } from '../format';
 import { bubbleSecondsFromPointer } from '../playerProgress';
 
-export function MiniPlayer({ player, audioRef, isPlaying, playbackStatus = 'idle', audioError, favoriteIds = [], onToggleFavorite, onToggle, onAdjacent, onRetry, onOpenQueue, queueButtonRef, onSeek, isClosing = false, onExited, inert = false }) {
+export function MiniPlayer({ player, audioRef, isPlaying, playbackStatus = 'idle', audioError, favoriteIds = [], onToggleFavorite, onToggle, onAdjacent, onRetry, onOpenQueue, queueButtonRef, onSeek, isClosing = false, collapsed = false, onExited, inert = false }) {
   const duration = player.durationSeconds || (Number(player.currentEpisode?.duration) || 0) / 1000;
   const loading = playbackStatus === 'loading' || playbackStatus === 'buffering';
   const toggleLabel = loading ? '加载中' : isPlaying ? '暂停' : '播放';
@@ -61,7 +61,7 @@ export function MiniPlayer({ player, audioRef, isPlaying, playbackStatus = 'idle
   const hideBubble = useCallback(() => setBubbleSeconds(null), []);
 
   return (
-    <section className={`mini-player${isClosing ? ' is-closing' : ''}`} aria-label="当前播放" aria-busy={loading || undefined} data-playback-status={playbackStatus} inert={inert ? true : undefined} onAnimationEnd={event => { if (isClosing && event.animationName === 'mini-player-out') onExited?.(); }}>
+    <section className={`mini-player${isClosing ? ' is-closing' : ''}${collapsed && !isClosing ? ' is-collapsed' : ''}`} aria-label="当前播放" aria-busy={loading || undefined} data-playback-status={playbackStatus} inert={inert ? true : undefined} onAnimationEnd={event => { if (isClosing && event.animationName === 'mini-player-out') onExited?.(); }}>
       <div className="mini-main">
         <Artwork src={player.currentEpisode.albumPic} darkSrc={player.currentEpisode.albumPicDark} alt="" className="mini-art" />
         <div className="mini-copy"><strong>{player.currentEpisode.title}</strong><span>{loading ? '缓冲中…' : (player.currentEpisode.albumName || 'NIO Radio')}</span></div>
@@ -75,32 +75,34 @@ export function MiniPlayer({ player, audioRef, isPlaying, playbackStatus = 'idle
           <button type="button" className="player-control mini-toggle" aria-label={toggleLabel} aria-busy={loading || undefined} onClick={onToggle}>{loading ? <Loader2 className="player-spinner" size={20} aria-hidden="true" /> : <MorphIcon icon={isPlaying ? PauseIcon : PlayIcon} reducedMotion="user" size={20} fill="currentColor" aria-hidden="true" />}</button>
           <button type="button" className="player-control mini-skip" aria-label="下一首" disabled={!hasPlayableNeighbor(1)} onClick={() => onAdjacent?.(1)}><SkipForward size={20} /></button>
         </div>
-        <div
-          ref={progressRef}
-          className="mini-progress-row"
-          onPointerMove={updateBubbleFromPointer}
-          onPointerLeave={hideBubble}
-        >
-          <span>{formatClock(positionSeconds)}</span>
-          <input
-            aria-label="播放进度"
-            aria-valuetext={`${formatClock(positionSeconds)} / ${formatClock(duration)}`}
-            type="range"
-            min="0"
-            max={duration || 0}
-            step="1"
-            value={positionSeconds}
-            onFocus={() => setBubbleSeconds(positionSeconds)}
-            onBlur={hideBubble}
-            onChange={event => { const next = Number(event.target.value); setLivePosition(next); onSeek(event); setBubbleSeconds(next); }}
-            style={{ '--progress': `${progressPercent}%` }}
-          />
-          <span>{formatClock(duration)}</span>
-          {bubbleSeconds != null ? (
-            <span className="mini-progress-bubble" aria-hidden="true" style={{ '--bubble-left': `${bubblePercent}%` }}>{formatClock(bubbleSeconds)} / {formatClock(duration)}</span>
-          ) : null}
-        </div>
-        <button ref={queueButtonRef} type="button" className="player-control queue-control" aria-label="打开播放列表" onClick={onOpenQueue}><ListMusic size={21} /></button>
+        {collapsed ? null : (
+          <div
+            ref={progressRef}
+            className="mini-progress-row"
+            onPointerMove={updateBubbleFromPointer}
+            onPointerLeave={hideBubble}
+          >
+            <span>{formatClock(positionSeconds)}</span>
+            <input
+              aria-label="播放进度"
+              aria-valuetext={`${formatClock(positionSeconds)} / ${formatClock(duration)}`}
+              type="range"
+              min="0"
+              max={duration || 0}
+              step="1"
+              value={positionSeconds}
+              onFocus={() => setBubbleSeconds(positionSeconds)}
+              onBlur={hideBubble}
+              onChange={event => { const next = Number(event.target.value); setLivePosition(next); onSeek(event); setBubbleSeconds(next); }}
+              style={{ '--progress': `${progressPercent}%` }}
+            />
+            <span>{formatClock(duration)}</span>
+            {bubbleSeconds != null ? (
+              <span className="mini-progress-bubble" aria-hidden="true" style={{ '--bubble-left': `${bubblePercent}%` }}>{formatClock(bubbleSeconds)} / {formatClock(duration)}</span>
+            ) : null}
+          </div>
+        )}
+        {collapsed ? null : <button ref={queueButtonRef} type="button" className="player-control queue-control" aria-label="打开播放列表" onClick={onOpenQueue}><ListMusic size={21} /></button>}
       </div>
       {audioError ? <div className="player-error" role="alert"><span>{audioError}</span><button type="button" onClick={onRetry}>重试</button></div> : null}
     </section>

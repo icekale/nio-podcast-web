@@ -365,6 +365,8 @@ h1, h2, p { margin: 0; }
   box-shadow: var(--player-shadow);
 }
 .mini-player audio { display: none; }
+.mini-player.is-collapsed { padding-top: 8px; padding-bottom: 8px; }
+.mini-player.is-collapsed .mini-main { flex-wrap: nowrap; }
 .mini-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; }
 .mini-art { width: 48px; height: 48px; border-radius: var(--radius-sm); }
 .mini-copy { display: flex; min-width: 0; flex: 1 1 6rem; flex-direction: column; }
