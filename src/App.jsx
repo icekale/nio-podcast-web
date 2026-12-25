@@ -101,6 +101,7 @@ export default function App({ initialCatalog = null }) {
   const laterEpisodesRef = useRef(laterEpisodes);
   const favoriteAlbumsRef = useRef(favoriteAlbums);
   const playbackStatusRef = useRef('idle');
+  const playbackAttemptRef = useRef(0);
   const playbackTimerRef = useRef(null);
   const lastProgressTickRef = useRef(null);
   const announcementTimerRef = useRef(null);
@@ -582,6 +583,8 @@ export default function App({ initialCatalog = null }) {
   }, [clearPlaybackTimer, setPlaybackFailure]);
 
   const changePlaybackStatus = useCallback(next => {
+    // Starting to load begins a new attempt; older play() promises are stale.
+    if (next === 'loading') playbackAttemptRef.current += 1;
     playbackStatusRef.current = next;
     setPlaybackStatus(next);
     if (next === 'loading' || next === 'buffering') armPlaybackTimer();
@@ -590,11 +593,15 @@ export default function App({ initialCatalog = null }) {
 
   const trackPlaybackPromise = useCallback((result, episode) => {
     if (!result) return;
+    const attempt = playbackAttemptRef.current;
     const playingId = episode?.id;
     result.then(() => {
+      if (attempt !== playbackAttemptRef.current) return;
       if (playerRef.current.currentEpisode?.id !== playingId) return;
       if (playerRef.current.isPlaying) changePlaybackStatus('playing');
-    }).catch(() => {
+    }).catch(error => {
+      // Calling load() aborts the previous pending play(); that is not a failure.
+      if (attempt !== playbackAttemptRef.current || error?.name === 'AbortError') return;
       if (playerRef.current.currentEpisode?.id !== playingId) return;
       if (!playerRef.current.isPlaying) return;
       setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
@@ -1051,7 +1058,8 @@ export default function App({ initialCatalog = null }) {
     setIsPlaying(true);
     setAudioError(null);
     updatePlayer(previous => ({ ...previous, isPlaying: true }));
-    if (playbackStatusRef.current === 'idle') changePlaybackStatus('loading');
+    // A play event during a retry may arrive after an error was shown; re-arm loading.
+    if (playbackStatusRef.current === 'idle' || playbackStatusRef.current === 'error') changePlaybackStatus('loading');
   };
   const handlePause = event => {
     if (event.currentTarget?.ended) return;

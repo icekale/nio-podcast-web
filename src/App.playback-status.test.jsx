@@ -122,6 +122,35 @@ describe('playback buffering status', () => {
     expect(within(screen.getByRole('region', { name: '当前播放' })).getByRole('button', { name: '暂停' })).toBeInTheDocument();
   });
 
+  it('keeps retrying after a timeout when the superseded play request aborts', async () => {
+    vi.useFakeTimers();
+    const rejectPlay = [];
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(
+      () => new Promise((_, reject) => { rejectPlay.push(reject); }),
+    );
+    render(<App initialCatalog={catalog} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '全部播放' }));
+    expect(screen.getByRole('button', { name: '加载中' })).toBeInTheDocument();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(screen.getByRole('alert')).toHaveTextContent('音频加载失败，请检查网络后重试');
+
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(rejectPlay).toHaveLength(2);
+
+    // A real browser rejects the timed-out play() promise when retry calls load().
+    await act(async () => {
+      rejectPlay[0](new DOMException('The play() request was interrupted by a call to load().', 'AbortError'));
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: '当前播放' })).getByRole('button', { name: '加载中' })).toBeInTheDocument();
+
+    // The retry still has its own 15s timeout.
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(screen.getByRole('alert')).toHaveTextContent('音频加载失败，请检查网络后重试');
+  });
+
   it('times out after fifteen seconds when playback stalls mid-stream', async () => {
     vi.useFakeTimers();
     render(<App initialCatalog={catalog} />);
