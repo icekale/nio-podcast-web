@@ -38,11 +38,19 @@ export function moveLaterEpisode(items, fromIndex, toIndex) {
   return next;
 }
 
-export function readLaterEpisodes(storage = globalThis.localStorage) {
+export function parseLaterEpisodes(raw) {
   try {
-    const parsed = JSON.parse(storage?.getItem(LATER_PLAYBACK_STORAGE_KEY) || '[]');
+    const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
     if (!Array.isArray(parsed)) return [];
     return uniqueEpisodes(parsed).map(serializeEpisode).filter(Boolean).slice(0, MAX_LATER_EPISODES);
+  } catch {
+    return [];
+  }
+}
+
+export function readLaterEpisodes(storage = globalThis.localStorage) {
+  try {
+    return parseLaterEpisodes(storage?.getItem(LATER_PLAYBACK_STORAGE_KEY) || '[]');
   } catch {
     return [];
   }

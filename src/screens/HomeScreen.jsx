@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Heart, List } from 'lucide-react';
+import { Heart, List, Loader2, Square } from 'lucide-react';
 import { Pause, Play } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { selectHomeEpisodes } from '../catalog';
+import { getBeijingDayKey, selectHomeEpisodes } from '../catalog';
 import { Artwork } from '../components/Artwork';
 import { CatalogNotice } from '../components/CatalogNotice';
 import { EpisodeRow } from '../components/EpisodeRow';
@@ -10,14 +10,17 @@ import { formatDuration } from '../format';
 import { syncIosStatusBar } from '../iosSupport';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
 
-export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
   const recommendationRef = useRef(null);
   const headerRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
-  const [now, setNow] = useState(() => new Date());
+  const [today, setToday] = useState(() => Date.now());
 
   useEffect(() => {
-    const refresh = () => setNow(new Date());
+    const refresh = () => {
+      const current = Date.now();
+      setToday(previous => getBeijingDayKey(previous) === getBeijingDayKey(current) ? previous : current);
+    };
     const timer = window.setInterval(refresh, 60 * 1000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
@@ -27,7 +30,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
   }, []);
 
   const selection = useMemo(() => {
-    const fallback = selectHomeEpisodes(catalog.albums, now);
+    const fallback = selectHomeEpisodes(catalog.albums, today);
     if (!daytimeEpisodes?.length) return fallback;
     const daytimeIds = new Set(daytimeEpisodes.map(episode => String(episode.id)));
     const dailyEpisodes = fallback.heading === '今日更新' ? fallback.episodes : [];
@@ -36,7 +39,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
       heading: '日间',
       episodes: [...daytimeEpisodes, ...dailyEpisodes.filter(episode => !daytimeIds.has(String(episode.id)))],
     };
-  }, [catalog.albums, daytimeEpisodes, now]);
+  }, [catalog.albums, daytimeEpisodes, today]);
   const { recordings, episodes } = useMemo(() => {
     if (!liveEpisodes?.length) return { recordings: selection.episodes, episodes: selection.episodes };
     const liveIds = new Set(liveEpisodes.map(episode => String(episode.id)));
@@ -44,8 +47,10 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
     return { recordings, episodes: [...liveEpisodes, ...recordings] };
   }, [selection.episodes, liveEpisodes]);
   const recommendation = recordings[0];
-  const playingRecommendation = Boolean(recommendation && player.currentEpisode?.id === recommendation.id);
-  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(episodes, 20);
+  const liveActive = liveId != null;
+  const loading = playbackStatus === 'loading' || playbackStatus === 'buffering';
+  const playingRecommendation = Boolean(!liveActive && recommendation && player.currentEpisode?.id === recommendation.id);
+  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(episodes, 20, 'home');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -76,8 +81,9 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
     onPlay(item, recordings);
   }, [onPlay, onPlayLive, recordings]);
   const progressFor = episode => {
+    const currentPosition = positionSeconds ?? player.positionSeconds;
     if (player.currentEpisode?.id === episode.id && player.durationSeconds > 0) {
-      return Math.min((player.positionSeconds / player.durationSeconds) * 100, 100);
+      return Math.min((currentPosition / player.durationSeconds) * 100, 100);
     }
     return 0;
   };
@@ -88,7 +94,11 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
         <button type="button" className="icon-button" aria-label="全部专辑" onClick={onOpenAlbums}><List size={24} /></button>
         <span className="top-title">NIO Radio</span>
         <div className="top-actions">
-          {scrolled && player.currentEpisode ? <button type="button" className="continue-button" onClick={onResume}>▶ 继续播放</button> : null}
+          {scrolled && liveActive ? (
+            <button type="button" className="continue-button live-stop-button" onClick={onStopLive}>
+              <Square size={14} fill="currentColor" aria-hidden="true" />直播中 · 停止
+            </button>
+          ) : scrolled && player.currentEpisode ? <button type="button" className="continue-button" onClick={onResume}>▶ 继续播放</button> : null}
           <button type="button" className={`icon-button${updatesCount > 0 ? ' has-update' : ''}`} aria-label="专辑收藏" onClick={onOpenFavorites}><Heart size={21} /></button>
         </div>
       </header>
@@ -108,9 +118,11 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
         <Artwork src={recommendation?.albumPic} darkSrc={recommendation?.albumPicDark} alt="" className="recommendation-art" />
         <button type="button" className="primary-button" disabled={!recordings.length} onClick={() => (playingRecommendation ? onTogglePlayback() : onPlayAll(recordings))}>
           {playingRecommendation
-            ? player.isPlaying
-              ? <><MorphIcon icon={Pause} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 暂停</>
-              : <><MorphIcon icon={Play} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 继续播放</>
+            ? loading
+              ? <><Loader2 className="player-spinner" size={18} aria-hidden="true" /> 加载中…</>
+              : player.isPlaying
+                ? <><MorphIcon icon={Pause} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 暂停</>
+                : <><MorphIcon icon={Play} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 继续播放</>
             : <><MorphIcon icon={Play} reducedMotion="user" size={18} fill="currentColor" aria-hidden="true" /> 全部播放</>}
         </button>
       </section>
@@ -123,9 +135,10 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
         {episodes.length ? (
           <>
             <ul className="episode-list">
-              {visibleEpisodes.map(episode => (
-                <EpisodeRow key={episode.id} episode={episode} onPlay={handlePlay} active={(liveId ?? player.currentEpisode?.id) === episode.id} progress={progressFor(episode)} />
-              ))}
+              {visibleEpisodes.map(episode => {
+                const active = (liveId ?? player.currentEpisode?.id) === episode.id;
+                return <EpisodeRow key={episode.id} episode={episode} onPlay={handlePlay} active={active} isPlaying={liveId != null ? liveId === episode.id : player.isPlaying} progress={progressFor(episode)} />;
+              })}
             </ul>
             {hasMore ? <div ref={sentinelRef} className="load-more-sentinel" aria-hidden="true" /> : null}
             {hasMore && typeof IntersectionObserver !== 'function' ? <button type="button" className="secondary-button load-more-button" onClick={loadMore}>加载更多</button> : null}

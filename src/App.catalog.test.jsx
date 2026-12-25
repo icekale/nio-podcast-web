@@ -149,28 +149,29 @@ describe('catalog loading shell', () => {
   it('shows the stale catalog notice above every directory screen', async () => {
     const catalog = { generatedAt: Date.now(), albums: [{ id: 1, name: '目录', latestEpisode: { id: 1, title: '旧节目', onlineTime: 1, duration: 60000, audioUrl: 'https://cdn.example/1.aac' } }] };
     loadCatalog.mockReset().mockResolvedValue({ catalog, stale: true });
+    const catalogNotices = () => screen.getAllByRole('status').filter(node => node.classList.contains('notice-bar'));
 
     render(<App />);
     await waitFor(() => expect(screen.getAllByText('旧节目').length).toBeGreaterThan(0));
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+    expect(catalogNotices()).toHaveLength(1);
+    expect(catalogNotices()[0]).toHaveTextContent('显示的是上次缓存的目录');
 
     fireEvent.click(screen.getByRole('button', { name: '专辑收藏' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: '专辑收藏' })).toBeInTheDocument());
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+    expect(catalogNotices()).toHaveLength(1);
+    expect(catalogNotices()[0]).toHaveTextContent('显示的是上次缓存的目录');
 
     fireEvent.click(screen.getByRole('button', { name: '返回主页' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: '今日推荐' })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: '全部专辑' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: '全部专辑' })).toBeInTheDocument());
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+    expect(catalogNotices()).toHaveLength(1);
+    expect(catalogNotices()[0]).toHaveTextContent('显示的是上次缓存的目录');
 
     fireEvent.click(screen.getByRole('button', { name: '搜索' }));
     await waitFor(() => expect(screen.getByRole('searchbox', { name: '搜索专辑' })).toBeInTheDocument());
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('显示的是上次缓存的目录');
+    expect(catalogNotices()).toHaveLength(1);
+    expect(catalogNotices()[0]).toHaveTextContent('显示的是上次缓存的目录');
   });
 
   it('keeps the catalog error notice across directory screens', async () => {

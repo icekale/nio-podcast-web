@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react';
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { Artwork } from './Artwork';
 import { FavoriteIcon } from './FavoriteIcon';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
@@ -14,9 +14,9 @@ function FavoriteStarButton({ album, favorited, onToggle }) {
   );
 }
 
-export const AlbumResults = memo(function AlbumResults({ albums, onOpenAlbum, onRender, grid = false, favoriteIds = [], onToggleFavorite }) {
-  const { visibleAlbums, hasMore, loadMore, sentinelRef } = useVisibleAlbums(albums);
-  const favoriteSet = new Set(favoriteIds.map(Number));
+export const AlbumResults = memo(function AlbumResults({ albums, onOpenAlbum, onRender, grid = false, favoriteIds = [], onToggleFavorite, resetKey = '' }) {
+  const { visibleAlbums, hasMore, loadMore, sentinelRef } = useVisibleAlbums(albums, undefined, resetKey);
+  const favoriteSet = useMemo(() => new Set(favoriteIds.map(Number)), [favoriteIds]);
   useEffect(() => { onRender?.(); }, [onRender]);
   return (
     <ul className={`album-results${grid ? ' is-grid' : ''}`}>

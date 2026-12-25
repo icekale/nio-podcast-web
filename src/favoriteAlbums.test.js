@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { FAVORITE_ALBUMS_STORAGE_KEY, readFavoriteAlbums, toggleFavoriteAlbum, writeFavoriteAlbums } from './favoriteAlbums';
+import { FAVORITE_ALBUMS_STORAGE_KEY, parseFavoriteAlbums, readFavoriteAlbums, toggleFavoriteAlbum, writeFavoriteAlbums } from './favoriteAlbums';
 
 describe('favorite albums storage', () => {
   beforeEach(() => {
@@ -25,5 +25,11 @@ describe('favorite albums storage', () => {
   it('round-trips through local storage', () => {
     expect(writeFavoriteAlbums([3, 1])).toBe(true);
     expect(readFavoriteAlbums()).toEqual([3, 1]);
+  });
+
+  it('parses storage event values and treats null as empty', () => {
+    expect(parseFavoriteAlbums('[5,"5",23]')).toEqual([5, 23]);
+    expect(parseFavoriteAlbums(null)).toEqual([]);
+    expect(parseFavoriteAlbums('not-json')).toEqual([]);
   });
 });

@@ -14,19 +14,23 @@ import {
   recordHistory,
   removeFromQueue,
   restorePlayerState,
+  sameEpisodeList,
   selectEpisode,
   serializePlayerState,
 } from './playerState';
 import {
+  LATER_PLAYBACK_STORAGE_KEY,
   addLaterEpisode,
   moveLaterEpisode,
+  parseLaterEpisodes,
   readLaterEpisodes,
   removeLaterEpisode,
   writeLaterEpisodes,
 } from './laterPlayback';
-import { readAlbumsSeenAt, writeAlbumsSeenAt } from './albumSeen';
-import { readFavoriteAlbums, toggleFavoriteAlbum, writeFavoriteAlbums } from './favoriteAlbums';
+import { ALBUM_SEEN_STORAGE_KEY, parseAlbumsSeenAt, readAlbumsSeenAt, writeAlbumsSeenAt } from './albumSeen';
+import { FAVORITE_ALBUMS_STORAGE_KEY, parseFavoriteAlbums, readFavoriteAlbums, writeFavoriteAlbums } from './favoriteAlbums';
 import { routeMotionFor, sameRoute, screenRouteKey } from './routeUtils';
+import { applyScrollPosition, readCurrentScroll, readScrollPositions, scrollKeyForPath, writeScrollPositions } from './scrollPositions';
 import { DesktopNav } from './components/DesktopNav';
 import { LivePlayer } from './components/LivePlayer';
 import { MiniPlayer } from './components/MiniPlayer';
@@ -41,15 +45,33 @@ import { SearchScreen } from './screens/SearchScreen';
 import './App.css';
 
 const CATALOG_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
+const PLAYBACK_TIMEOUT_MS = 15 * 1000;
+const ANNOUNCEMENT_DEBOUNCE_MS = 400;
+const PLAYBACK_TIMEOUT_MESSAGE = '音频加载失败，请检查网络后重试';
 
 function readStoredPlayer() {
-  try { return restorePlayerState(window.localStorage.getItem(PLAYER_STORAGE_KEY)); } catch { return createPlayerState(); }
+  try {
+    const stored = restorePlayerState(window.localStorage.getItem(PLAYER_STORAGE_KEY));
+    return stored.updatedAt ? stored : { ...stored, updatedAt: Date.now() };
+  } catch {
+    return { ...createPlayerState(), updatedAt: Date.now() };
+  }
+}
+
+function sameIdList(left, right) {
+  return left.length === right.length && left.every((id, index) => id === right[index]);
+}
+
+function storageEventValue(event) {
+  if (typeof event.newValue === 'string') return event.newValue;
+  try { return window.localStorage.getItem(event.key); } catch { return null; }
 }
 
 export default function App({ initialCatalog = null }) {
   const desktopLayout = useDesktopLayout();
   const [installPrompt, setInstallPrompt] = useState(null);
   const [route, setRoute] = useState(() => parseHash());
+  const routeViewKey = screenRouteKey(route);
   const [routeMotion, setRouteMotion] = useState('none');
   const [queuePresent, setQueuePresent] = useState(() => route.queueOpen);
   const [queueClosing, setQueueClosing] = useState(false);
@@ -69,15 +91,27 @@ export default function App({ initialCatalog = null }) {
   const [albumsSeenAt, setAlbumsSeenAt] = useState(readAlbumsSeenAt);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState(null);
+  const [playbackStatus, setPlaybackStatus] = useState('idle');
+  const [progressPosition, setProgressPosition] = useState(() => player.positionSeconds || 0);
+  const [announcement, setAnnouncement] = useState('');
   const [queueTab, setQueueTab] = useState('queue');
   const audioRef = useRef(null);
   const appRef = useRef(null);
   const playerRef = useRef(player);
   const laterEpisodesRef = useRef(laterEpisodes);
+  const favoriteAlbumsRef = useRef(favoriteAlbums);
+  const playbackStatusRef = useRef('idle');
+  const playbackTimerRef = useRef(null);
+  const lastProgressTickRef = useRef(null);
+  const announcementTimerRef = useRef(null);
   const queueButtonRef = useRef(null);
   const lastSavedAt = useRef(0);
   const resumeSeekAppliedRef = useRef(false);
-  const scrollPositions = useRef(new Map());
+  const [scrollPositions] = useState(readScrollPositions);
+  const activeScrollKeyRef = useRef(scrollKeyForPath(currentPath()));
+  const pendingScrollRestoreRef = useRef(null);
+  const lastAppliedScrollRef = useRef(0);
+  const lastAppliedWindowScrollRef = useRef(0);
   const routeRef = useRef(route);
   const queueFocusRef = useRef(null);
   const lastCatalogRefreshAt = useRef(0);
@@ -92,8 +126,35 @@ export default function App({ initialCatalog = null }) {
   useLayoutEffect(() => {
     playerRef.current = player;
     laterEpisodesRef.current = laterEpisodes;
+    favoriteAlbumsRef.current = favoriteAlbums;
     sleepTimerRef.current = sleepTimer;
-  }, [laterEpisodes, player, sleepTimer]);
+  }, [favoriteAlbums, laterEpisodes, player, sleepTimer]);
+
+  const updatePlayer = useCallback(updater => {
+    setPlayer(previous => {
+      const next = typeof updater === 'function' ? updater(previous) : updater;
+      if (!next || next === previous) return previous;
+      return { ...next, updatedAt: Math.max(Date.now(), (Number(previous.updatedAt) || 0) + 1) };
+    });
+  }, []);
+
+  const announce = useCallback(message => {
+    if (!message) return;
+    if (announcementTimerRef.current) window.clearTimeout(announcementTimerRef.current);
+    announcementTimerRef.current = window.setTimeout(() => {
+      announcementTimerRef.current = null;
+      setAnnouncement(message);
+    }, ANNOUNCEMENT_DEBOUNCE_MS);
+  }, []);
+
+  useEffect(() => () => {
+    if (announcementTimerRef.current) window.clearTimeout(announcementTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    lastProgressTickRef.current = null;
+    setProgressPosition(player.positionSeconds || 0);
+  }, [player.currentEpisode?.id, player.positionSeconds]);
 
   useEffect(() => { if (player.currentEpisode) lastEpisodeRef.current = player.currentEpisode; }, [player.currentEpisode]);
   useEffect(() => {
@@ -134,6 +195,7 @@ export default function App({ initialCatalog = null }) {
       ? 'none'
       : routeMotionFor(previousRoute, nextRoute));
     routeRef.current = nextRoute;
+    activeScrollKeyRef.current = scrollKeyForPath(currentPath());
     setRoute(nextRoute);
   }, []);
 
@@ -194,8 +256,8 @@ export default function App({ initialCatalog = null }) {
       try {
         const { episodes, liveEpisodes: streams = [] } = await getDaytimeEpisodes();
         if (disposed) return;
-        if (episodes.length) setDaytimeEpisodes(episodes);
-        setLiveEpisodes(streams);
+        if (episodes.length) setDaytimeEpisodes(previous => sameEpisodeList(previous, episodes) ? previous : episodes);
+        setLiveEpisodes(previous => sameEpisodeList(previous, streams) ? previous : streams);
         setLiveId(id => streams.some(stream => stream.id === id && stream.audioUrl) ? id : null);
       } catch {
         // Keep the current recording list and any stream already playing through a network outage.
@@ -236,6 +298,14 @@ export default function App({ initialCatalog = null }) {
     return undefined;
   }, [initialCatalog, refreshCatalog, route.screen]);
 
+  const saveScrollPosition = useCallback((key = activeScrollKeyRef.current) => {
+    if (pendingScrollRestoreRef.current || !scrollPositions || !key) return;
+    const position = readCurrentScroll();
+    if (scrollPositions.get(key) === position) return;
+    scrollPositions.set(key, position);
+    writeScrollPositions(scrollPositions);
+  }, [scrollPositions]);
+
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
@@ -243,11 +313,13 @@ export default function App({ initialCatalog = null }) {
       window.history.replaceState({ ...(window.history.state || {}), nioApp: true, nioDepth: 0 }, '', window.location.href);
     }
     const handleRouteChange = () => {
+      const nextRoute = parseHash();
+      if (!sameRoute(routeRef.current, nextRoute)) saveScrollPosition();
       if (String(window.location.hash || '').startsWith('#/')) {
         const state = { ...(window.history.state || {}), nioApp: true, nioDepth: Number(window.history.state?.nioDepth) || 0 };
         window.history.replaceState(state, '', currentPath());
       }
-      applyRoute(parseHash());
+      applyRoute(nextRoute);
     };
     window.addEventListener('popstate', handleRouteChange);
     window.addEventListener('hashchange', handleRouteChange);
@@ -257,15 +329,67 @@ export default function App({ initialCatalog = null }) {
       window.removeEventListener('hashchange', handleRouteChange);
       window.history.scrollRestoration = previousRestoration;
     };
-  }, [applyRoute]);
+  }, [applyRoute, saveScrollPosition]);
 
   useLayoutEffect(() => {
-    const key = closeQueueHash(currentPath());
-    const position = scrollPositions.current.get(key) || 0;
-    if (document.scrollingElement) document.scrollingElement.scrollTop = position;
-    document.documentElement.scrollTop = position;
-    document.body.scrollTop = position;
-  }, [route.screen]);
+    const key = scrollKeyForPath(currentPath());
+    const saved = scrollPositions.get(key) || 0;
+    pendingScrollRestoreRef.current = null;
+    applyScrollPosition(saved);
+    lastAppliedScrollRef.current = readCurrentScroll();
+    lastAppliedWindowScrollRef.current = Number(window.scrollY) || 0;
+    if (saved > 0 && route.screen === 'album') {
+      pendingScrollRestoreRef.current = { key, position: saved };
+    }
+  }, [route.screen, routeViewKey, scrollPositions]);
+
+  useEffect(() => {
+    let frame = 0;
+    const record = () => {
+      frame = 0;
+      if (pendingScrollRestoreRef.current) return;
+      saveScrollPosition();
+    };
+    const handleScroll = () => {
+      if (pendingScrollRestoreRef.current) {
+        const movedDocument = Math.abs(readCurrentScroll() - lastAppliedScrollRef.current) > 1;
+        const movedWindow = Math.abs((Number(window.scrollY) || 0) - lastAppliedWindowScrollRef.current) > 1;
+        if (movedDocument || movedWindow) pendingScrollRestoreRef.current = null;
+      }
+      if (frame) return;
+      frame = window.requestAnimationFrame(record);
+    };
+    const flush = () => {
+      if (pendingScrollRestoreRef.current) return;
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      saveScrollPosition();
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', flush);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', flush);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      if (!pendingScrollRestoreRef.current) saveScrollPosition();
+    };
+  }, [saveScrollPosition]);
+
+  const handleAlbumEpisodesRendered = useCallback(() => {
+    const pending = pendingScrollRestoreRef.current;
+    if (!pending) return;
+    pendingScrollRestoreRef.current = null;
+    applyScrollPosition(pending.position);
+    lastAppliedScrollRef.current = readCurrentScroll();
+    lastAppliedWindowScrollRef.current = Number(window.scrollY) || 0;
+  }, []);
 
   useEffect(() => {
     if (route.queueOpen) {
@@ -286,42 +410,129 @@ export default function App({ initialCatalog = null }) {
   const savePlayer = useCallback((next, force = false) => {
     const now = Date.now();
     if (!force && now - lastSavedAt.current < 5000) return;
-    try { window.localStorage.setItem(PLAYER_STORAGE_KEY, serializePlayerState(next)); lastSavedAt.current = now; } catch { /* optional persistence */ }
+    const nextUpdatedAt = Number(next?.updatedAt) || 0;
+    let storedRaw = null;
+    let storedUpdatedAt = 0;
+    try {
+      storedRaw = window.localStorage.getItem(PLAYER_STORAGE_KEY);
+      if (storedRaw) storedUpdatedAt = Number(JSON.parse(storedRaw)?.updatedAt) || 0;
+    } catch { /* optional persistence */ }
+    if (storedUpdatedAt > nextUpdatedAt) return;
+    const serialized = serializePlayerState(next, nextUpdatedAt || now);
+    if (serialized === storedRaw) {
+      lastSavedAt.current = now;
+      return;
+    }
+    try {
+      window.localStorage.setItem(PLAYER_STORAGE_KEY, serialized);
+      lastSavedAt.current = now;
+    } catch { /* optional persistence */ }
+  }, []);
+
+  const readLatestLater = useCallback(() => {
+    try {
+      const raw = window.localStorage.getItem(LATER_PLAYBACK_STORAGE_KEY);
+      if (raw != null) return parseLaterEpisodes(raw);
+    } catch { /* fall back to the in-memory queue */ }
+    return laterEpisodesRef.current;
   }, []);
 
   const addToLater = useCallback(episode => {
-    const result = addLaterEpisode(laterEpisodesRef.current, episode);
-    if (!result.added) return { ...result, persisted: true };
+    const latest = readLatestLater();
+    const result = addLaterEpisode(latest, episode);
+    if (!result.added) {
+      laterEpisodesRef.current = result.items;
+      setLaterEpisodes(previous => sameEpisodeList(previous, result.items) ? previous : result.items);
+      announce(result.reason === 'limit' ? '稍后播放已满，无法添加' : `已在稍后播放：${episode.title}`);
+      return { ...result, persisted: true };
+    }
     laterEpisodesRef.current = result.items;
     setLaterEpisodes(result.items);
+    announce(`已添加到稍后播放：${episode.title}`);
     return { added: true, persisted: writeLaterEpisodes(result.items) };
-  }, []);
+  }, [announce, readLatestLater]);
 
   const removeFromLater = useCallback(id => {
-    setLaterEpisodes(previous => {
-      const next = removeLaterEpisode(previous, id);
-      if (next.length !== previous.length) writeLaterEpisodes(next);
-      laterEpisodesRef.current = next;
-      return next;
-    });
-  }, []);
+    const latest = readLatestLater();
+    const removed = latest.find(episode => String(episode.id) === String(id))
+      || laterEpisodesRef.current.find(episode => String(episode.id) === String(id));
+    if (removed) announce(`已从稍后播放移除：${removed.title}`);
+    const next = removeLaterEpisode(latest, id);
+    if (next.length !== latest.length) writeLaterEpisodes(next);
+    laterEpisodesRef.current = next;
+    setLaterEpisodes(next);
+  }, [announce, readLatestLater]);
 
   const moveFromLater = useCallback((fromIndex, toIndex) => {
-    setLaterEpisodes(previous => {
-      const next = moveLaterEpisode(previous, fromIndex, toIndex);
-      if (next !== previous) writeLaterEpisodes(next);
-      laterEpisodesRef.current = next;
-      return next;
-    });
-  }, []);
+    const latest = readLatestLater();
+    const next = moveLaterEpisode(latest, fromIndex, toIndex);
+    if (next === latest) return;
+    writeLaterEpisodes(next);
+    laterEpisodesRef.current = next;
+    setLaterEpisodes(next);
+  }, [readLatestLater]);
 
   const toggleAlbumFavorite = useCallback(albumId => {
-    setFavoriteAlbums(previous => {
-      const next = toggleFavoriteAlbum(previous, albumId);
-      writeFavoriteAlbums(next.ids);
-      return next.ids;
-    });
+    const id = Number(albumId);
+    if (!Number.isFinite(id)) return;
+    const current = favoriteAlbumsRef.current;
+    let latest = current;
+    try {
+      const raw = window.localStorage.getItem(FAVORITE_ALBUMS_STORAGE_KEY);
+      if (raw != null) latest = parseFavoriteAlbums(raw);
+    } catch { /* fall back to the in-memory list */ }
+    const next = current.includes(id)
+      ? latest.filter(item => item !== id)
+      : [id, ...latest.filter(item => item !== id)];
+    writeFavoriteAlbums(next);
+    favoriteAlbumsRef.current = next;
+    setFavoriteAlbums(next);
   }, []);
+
+  const applyStoredPlayer = useCallback(next => {
+    const previous = playerRef.current;
+    if ((Number(next?.updatedAt) || 0) < (Number(previous?.updatedAt) || 0)) return;
+    const episodeChanged = String(previous?.currentEpisode?.id ?? '') !== String(next?.currentEpisode?.id ?? '');
+    playerRef.current = next;
+    lastSavedAt.current = Date.now();
+    setPlayer(next);
+    if (episodeChanged) {
+      setIsPlaying(false);
+      setAudioError(null);
+      playbackStatusRef.current = 'idle';
+      setPlaybackStatus('idle');
+    }
+  }, []);
+
+  const handleStorage = useCallback(event => {
+    if (!event?.key) return;
+    if (event.key === FAVORITE_ALBUMS_STORAGE_KEY) {
+      const next = parseFavoriteAlbums(storageEventValue(event));
+      favoriteAlbumsRef.current = next;
+      setFavoriteAlbums(previous => sameIdList(previous, next) ? previous : next);
+      return;
+    }
+    if (event.key === LATER_PLAYBACK_STORAGE_KEY) {
+      const next = parseLaterEpisodes(storageEventValue(event));
+      laterEpisodesRef.current = next;
+      setLaterEpisodes(previous => sameEpisodeList(previous, next) ? previous : next);
+      return;
+    }
+    if (event.key === PLAYER_STORAGE_KEY) {
+      const raw = storageEventValue(event);
+      if (raw == null) return;
+      applyStoredPlayer(restorePlayerState(raw));
+      return;
+    }
+    if (event.key === ALBUM_SEEN_STORAGE_KEY) {
+      setAlbumsSeenAt(parseAlbumsSeenAt(storageEventValue(event)));
+    }
+  }, [applyStoredPlayer]);
+
+  useEffect(() => {
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [handleStorage]);
 
   // 订阅更新水位：进收藏页立刻落盘（关掉 App 也不会重复提醒），离开时才清掉内存里的角标，
   // 于是页面上的「有更新」分区在本次浏览期间保持不变。
@@ -342,15 +553,69 @@ export default function App({ initialCatalog = null }) {
   const setPlaybackFailure = useCallback(message => {
     setAudioError(message);
     setIsPlaying(false);
-    setPlayer(previous => ({ ...previous, isPlaying: false }));
+    updatePlayer(previous => ({ ...previous, isPlaying: false }));
+    playbackStatusRef.current = 'error';
+    setPlaybackStatus('error');
+    if (playbackTimerRef.current) {
+      window.clearTimeout(playbackTimerRef.current);
+      playbackTimerRef.current = null;
+    }
+    announce(`播放失败：${message}`);
+  }, [announce, updatePlayer]);
+
+  const clearPlaybackTimer = useCallback(() => {
+    if (playbackTimerRef.current) {
+      window.clearTimeout(playbackTimerRef.current);
+      playbackTimerRef.current = null;
+    }
   }, []);
+
+  const armPlaybackTimer = useCallback(() => {
+    const status = playbackStatusRef.current;
+    if (status !== 'loading' && status !== 'buffering') return;
+    clearPlaybackTimer();
+    playbackTimerRef.current = window.setTimeout(() => {
+      playbackTimerRef.current = null;
+      if (playbackStatusRef.current !== 'loading' && playbackStatusRef.current !== 'buffering') return;
+      setPlaybackFailure(PLAYBACK_TIMEOUT_MESSAGE);
+    }, PLAYBACK_TIMEOUT_MS);
+  }, [clearPlaybackTimer, setPlaybackFailure]);
+
+  const changePlaybackStatus = useCallback(next => {
+    playbackStatusRef.current = next;
+    setPlaybackStatus(next);
+    if (next === 'loading' || next === 'buffering') armPlaybackTimer();
+    else clearPlaybackTimer();
+  }, [armPlaybackTimer, clearPlaybackTimer]);
+
+  const trackPlaybackPromise = useCallback((result, episode) => {
+    if (!result) return;
+    const playingId = episode?.id;
+    result.then(() => {
+      if (playerRef.current.currentEpisode?.id !== playingId) return;
+      if (playerRef.current.isPlaying) changePlaybackStatus('playing');
+    }).catch(() => {
+      if (playerRef.current.currentEpisode?.id !== playingId) return;
+      if (!playerRef.current.isPlaying) return;
+      setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
+    });
+  }, [changePlaybackStatus, setPlaybackFailure]);
+
+  useEffect(() => clearPlaybackTimer, [clearPlaybackTimer]);
+
+  useEffect(() => {
+    if (!player.currentEpisode && playbackStatusRef.current !== 'idle') changePlaybackStatus('idle');
+  }, [changePlaybackStatus, player.currentEpisode]);
 
   const retryPlayback = useCallback(() => {
     setAudioError(null);
     const audio = audioRef.current;
     const { currentEpisode: episode, positionSeconds, durationSeconds } = playerRef.current;
     if (!audio || !episode) return;
-    const playingId = episode.id;
+    changePlaybackStatus('loading');
+    setIsPlaying(true);
+    updatePlayer(previous => ({ ...previous, isPlaying: true }));
+    announce(`正在重试：${episode.title}`);
     resumeSeekAppliedRef.current = false;
     const result = applyEpisodeToAudio(audio, episode, { play: true, forceReload: true });
     if (canResume(positionSeconds, durationSeconds)) {
@@ -361,11 +626,8 @@ export default function App({ initialCatalog = null }) {
     } else {
       resumeSeekAppliedRef.current = true;
     }
-    result?.catch(() => {
-      if (playerRef.current.currentEpisode?.id !== playingId) return;
-      setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
-    });
-  }, [setPlaybackFailure]);
+    trackPlaybackPromise(result, episode);
+  }, [announce, changePlaybackStatus, trackPlaybackPromise, updatePlayer]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -382,6 +644,7 @@ export default function App({ initialCatalog = null }) {
       return;
     }
     if (audio.getAttribute('src') === episode.audioUrl || audio.src === episode.audioUrl) return;
+    if (shouldPlay) changePlaybackStatus('loading');
     resumeSeekAppliedRef.current = false;
     const result = applyEpisodeToAudio(audio, episode, { play: shouldPlay });
     if (canResume(positionSeconds, durationSeconds)) {
@@ -392,24 +655,11 @@ export default function App({ initialCatalog = null }) {
     } else {
       resumeSeekAppliedRef.current = true;
     }
-    const playingId = episode.id;
-    result?.catch(() => {
-      if (playerRef.current.currentEpisode?.id !== playingId) return;
-      setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
-    });
-  }, [player.currentEpisode?.id, setPlaybackFailure]);
+    trackPlaybackPromise(result, episode);
+  }, [changePlaybackStatus, player.currentEpisode?.id, setPlaybackFailure, trackPlaybackPromise]);
 
-  const saveScrollPosition = useCallback((url = currentPath()) => {
-    const position = Math.max(
-      window.scrollY || 0,
-      document.scrollingElement?.scrollTop || 0,
-      document.documentElement.scrollTop || 0,
-      document.body.scrollTop || 0,
-    );
-    scrollPositions.current.set(closeQueueHash(url), position);
-  }, []);
   const go = useCallback((hash, { replace = false } = {}) => {
-    if (!replace) saveScrollPosition();
+    saveScrollPosition();
     const currentDepth = Number(window.history.state?.nioDepth) || 0;
     const state = { ...(window.history.state || {}), nioApp: true, nioDepth: replace ? currentDepth : currentDepth + 1 };
     if (replace) window.history.replaceState(state, '', hash);
@@ -461,27 +711,33 @@ export default function App({ initialCatalog = null }) {
     const serialized = params.toString();
     const next = `${path === '/search' ? path : '/search'}${serialized ? `?${serialized}` : ''}`;
     const state = { ...(window.history.state || {}), nioApp: true, nioDepth: Number(window.history.state?.nioDepth) || 0 };
+    saveScrollPosition();
     window.history.replaceState(state, '', next);
     applyRoute(parseHash(next));
-  }, [applyRoute]);
+  }, [applyRoute, saveScrollPosition]);
   const retryCatalog = useCallback(() => {
     refreshCatalog({ showLoading: true, force: true });
   }, [refreshCatalog]);
 
-  const stopLive = useCallback(() => setLiveId(null), []);
+  const stopLive = useCallback(() => {
+    setLiveId(null);
+    announce('已停止直播');
+  }, [announce]);
   const playLive = useCallback(episode => {
     if (!episode.audioUrl) return;
     if (liveId === episode.id) return stopLive();
     const audio = audioRef.current;
     audio?.pause();
     setIsPlaying(false);
-    setPlayer(previous => ({
+    changePlaybackStatus('idle');
+    updatePlayer(previous => ({
       ...previous,
       isPlaying: false,
       positionSeconds: audio?.currentTime || previous.positionSeconds,
     }));
     setLiveId(episode.id);
-  }, [liveId, stopLive]);
+    announce(`正在播放直播：${episode.title}`);
+  }, [announce, changePlaybackStatus, liveId, stopLive, updatePlayer]);
 
   const startPlayback = useCallback((episode, visibleQueue = null) => {
     if (!episode) return;
@@ -490,7 +746,7 @@ export default function App({ initialCatalog = null }) {
     setAudioError(null);
     if (!episode.audioUrl) {
       setPlaybackFailure('该节目没有可播放音频，请稍后重试');
-      setPlayer(previous => {
+      updatePlayer(previous => {
         let next = previous;
         if (visibleQueue?.length) next = enqueueEpisodes(next, visibleQueue);
         next = selectEpisode(next, episode, next.queue);
@@ -500,7 +756,7 @@ export default function App({ initialCatalog = null }) {
     }
     if (!canPlayAudioUrl(episode.audioUrl)) {
       setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
-      setPlayer(previous => {
+      updatePlayer(previous => {
         let next = previous;
         if (visibleQueue?.length) next = enqueueEpisodes(next, visibleQueue);
         next = selectEpisode(next, episode, next.queue);
@@ -508,43 +764,50 @@ export default function App({ initialCatalog = null }) {
       });
       return;
     }
+    changePlaybackStatus('loading');
     const sameEpisode = playerRef.current.currentEpisode?.id === episode.id;
     if (audioRef.current) {
       if (sameEpisode) {
         try { audioRef.current.currentTime = 0; } catch { /* media may not be ready */ }
       }
-      const playingId = episode.id;
-      applyEpisodeToAudio(audioRef.current, episode, { play: true })
-        ?.catch(() => {
-          if (playerRef.current.currentEpisode?.id !== playingId) return;
-          setPlaybackFailure(unsupportedAudioMessage(episode.audioUrl));
-        });
+      trackPlaybackPromise(applyEpisodeToAudio(audioRef.current, episode, { play: true }), episode);
     }
-    setPlayer(previous => {
+    updatePlayer(previous => {
       let next = previous;
       if (visibleQueue?.length) next = enqueueEpisodes(next, visibleQueue);
       next = selectEpisode(next, episode, next.queue);
       return { ...next, history: recordHistory(previous.history, episode), isPlaying: true };
     });
     setIsPlaying(true);
-  }, [setPlaybackFailure]);
+    announce(`正在播放：${episode.title}`);
+  }, [announce, changePlaybackStatus, setPlaybackFailure, trackPlaybackPromise, updatePlayer]);
+
+  const pausePlayback = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const episode = playerRef.current.currentEpisode;
+    audio.pause();
+    setIsPlaying(false);
+    updatePlayer(previous => ({ ...previous, isPlaying: false }));
+    changePlaybackStatus('idle');
+    savePlayer({ ...playerRef.current, isPlaying: false }, true);
+    if (episode) announce(`已暂停：${episode.title}`);
+  }, [announce, changePlaybackStatus, savePlayer, updatePlayer]);
 
   const togglePlayback = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !player.currentEpisode) return;
-    setLiveId(null);
+    if (!audio || !player.currentEpisode || liveId != null) return;
     if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-      setPlayer(previous => ({ ...previous, isPlaying: false }));
-      savePlayer({ ...playerRef.current, isPlaying: false }, true);
+      pausePlayback();
     } else {
-      const result = audio.play();
-      result?.catch(() => setPlaybackFailure(unsupportedAudioMessage(player.currentEpisode?.audioUrl)));
+      const episode = player.currentEpisode;
+      changePlaybackStatus('loading');
+      trackPlaybackPromise(audio.play(), episode);
       setIsPlaying(true);
-      setPlayer(previous => ({ ...previous, isPlaying: true }));
+      updatePlayer(previous => ({ ...previous, isPlaying: true }));
+      announce(`继续播放：${episode.title}`);
     }
-  }, [isPlaying, player, savePlayer, setPlaybackFailure]);
+  }, [announce, changePlaybackStatus, isPlaying, liveId, pausePlayback, player.currentEpisode, trackPlaybackPromise, updatePlayer]);
 
   const handleEnded = useCallback(() => {
     const previous = playerRef.current;
@@ -552,8 +815,10 @@ export default function App({ initialCatalog = null }) {
     if (completedEpisode) removeFromLater(completedEpisode.id);
     if (sleepTimerRef.current?.mode === 'episode-end') {
       setSleepTimer(null);
-      setPlayer(state => ({ ...state, isPlaying: false }));
+      updatePlayer(state => ({ ...state, isPlaying: false }));
       setIsPlaying(false);
+      changePlaybackStatus('idle');
+      announce('睡眠定时结束，已暂停播放');
       return;
     }
     let next = previous;
@@ -575,31 +840,38 @@ export default function App({ initialCatalog = null }) {
     }
     if (next === previous) next = { ...previous, isPlaying: false };
     const hasNext = Boolean(next.currentEpisode && next.currentEpisode.id !== previous.currentEpisode?.id);
-    if (hasNext && audioRef.current) {
-      const playingId = next.currentEpisode.id;
-      applyEpisodeToAudio(audioRef.current, next.currentEpisode, { play: true, seekSeconds: 0 })
-        ?.catch(() => {
-          if (playerRef.current.currentEpisode?.id !== playingId) return;
-          setPlaybackFailure(unsupportedAudioMessage(next.currentEpisode.audioUrl));
-        });
+    if (hasNext) {
+      changePlaybackStatus('loading');
+      if (audioRef.current) {
+        trackPlaybackPromise(
+          applyEpisodeToAudio(audioRef.current, next.currentEpisode, { play: true, seekSeconds: 0 }),
+          next.currentEpisode,
+        );
+      }
+      announce(`自动播放下一集：${next.currentEpisode.title}`);
+    } else {
+      changePlaybackStatus('idle');
     }
-    setPlayer({
+    updatePlayer({
       ...next,
       history: hasNext ? recordHistory(previous.history, next.currentEpisode) : previous.history,
       isPlaying: hasNext,
     });
     setIsPlaying(hasNext);
-  }, [removeFromLater, setPlaybackFailure]);
+  }, [announce, changePlaybackStatus, removeFromLater, trackPlaybackPromise, updatePlayer]);
 
   const resumePlayback = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !playerRef.current.currentEpisode) return;
-    setLiveId(null);
-    const result = audio.play();
-    result?.catch(() => setPlaybackFailure(unsupportedAudioMessage(playerRef.current.currentEpisode?.audioUrl)));
+    if (liveId != null) return;
+    const episode = playerRef.current.currentEpisode;
+    const wasPlaying = isPlaying || playerRef.current.isPlaying;
+    changePlaybackStatus('loading');
+    trackPlaybackPromise(audio.play(), episode);
     setIsPlaying(true);
-    setPlayer(previous => ({ ...previous, isPlaying: true }));
-  }, [setPlaybackFailure]);
+    updatePlayer(previous => ({ ...previous, isPlaying: true }));
+    if (!wasPlaying) announce(`继续播放：${episode.title}`);
+  }, [announce, changePlaybackStatus, isPlaying, liveId, trackPlaybackPromise, updatePlayer]);
 
   const seekBySeconds = useCallback(delta => {
     const audio = audioRef.current;
@@ -607,8 +879,8 @@ export default function App({ initialCatalog = null }) {
     const max = Number.isFinite(audio.duration) ? audio.duration : Number.MAX_SAFE_INTEGER;
     const next = Math.min(Math.max((audio.currentTime || 0) + delta, 0), max);
     try { audio.currentTime = next; } catch { /* media may not be ready */ }
-    setPlayer(previous => ({ ...previous, positionSeconds: next }));
-  }, []);
+    updatePlayer(previous => ({ ...previous, positionSeconds: next }));
+  }, [updatePlayer]);
 
   const playAdjacent = useCallback(direction => {
     const { queue, queueIndex } = playerRef.current;
@@ -635,6 +907,8 @@ export default function App({ initialCatalog = null }) {
         setSleepTimer(null);
         setLiveId(null);
         audioRef.current?.pause();
+        changePlaybackStatus('idle');
+        announce('睡眠定时结束，已暂停播放');
       }, remaining);
     };
     arm();
@@ -649,7 +923,7 @@ export default function App({ initialCatalog = null }) {
       }
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [sleepTimer]);
+  }, [announce, changePlaybackStatus, sleepTimer]);
 
   // Media Session:锁屏/控制中心/蓝牙车机的元数据与播放控制
   useEffect(() => {
@@ -666,7 +940,7 @@ export default function App({ initialCatalog = null }) {
     } catch { /* 某些环境不支持 MediaMetadata */ }
     const handlers = liveEpisode ? { pause: stopLive, stop: stopLive } : {
       play: () => resumePlayback(),
-      pause: () => audioRef.current?.pause(),
+      pause: () => pausePlayback(),
       seekbackward: () => seekBySeconds(-10),
       seekforward: () => seekBySeconds(10),
       previoustrack: () => playAdjacent(-1),
@@ -680,7 +954,7 @@ export default function App({ initialCatalog = null }) {
         try { session.setActionHandler(action, null); } catch { /* noop */ }
       }
     };
-  }, [liveEpisode, player.currentEpisode, resumePlayback, seekBySeconds, playAdjacent, stopLive]);
+  }, [liveEpisode, pausePlayback, player.currentEpisode, resumePlayback, seekBySeconds, playAdjacent, stopLive]);
 
   // Media Session:进度同步(锁屏进度条)
   useEffect(() => {
@@ -730,8 +1004,15 @@ export default function App({ initialCatalog = null }) {
   const playAll = useCallback(episodes => startPlayback(episodes[0], episodes), [startPlayback]);
   const playQueueEpisode = useCallback(episode => startPlayback(episode, playerRef.current.queue), [startPlayback]);
   const playLaterEpisode = useCallback(episode => startPlayback(episode, laterEpisodesRef.current), [startPlayback]);
-  const playNextEpisode = useCallback(episode => setPlayer(previous => insertNext(previous, episode)), []);
-  const removeQueueEpisode = useCallback(id => setPlayer(previous => removeFromQueue(previous, id)), []);
+  const playNextEpisode = useCallback(episode => {
+    updatePlayer(previous => insertNext(previous, episode));
+    announce(`已设为下一首播放：${episode.title}`);
+  }, [announce, updatePlayer]);
+  const removeQueueEpisode = useCallback(id => {
+    const removed = playerRef.current.queue.find(episode => String(episode.id) === String(id));
+    updatePlayer(previous => removeFromQueue(previous, id));
+    if (removed) announce(`已从播放列表移除：${removed.title}`);
+  }, [announce, updatePlayer]);
   const updatePosition = event => {
     const position = Number(event.currentTarget.value);
     if (!Number.isFinite(position)) return;
@@ -739,22 +1020,78 @@ export default function App({ initialCatalog = null }) {
     if (audio) {
       try { audio.currentTime = position; } catch { /* media may not be ready */ }
     }
-    setPlayer(previous => ({ ...previous, positionSeconds: position }));
+    lastProgressTickRef.current = null;
+    setProgressPosition(position);
+    updatePlayer(previous => ({ ...previous, positionSeconds: position }));
   };
+  const handleLoadedMetadata = event => {
+    armPlaybackTimer();
+    const duration = event.currentTarget?.duration || 0;
+    const { positionSeconds } = playerRef.current;
+    if (!resumeSeekAppliedRef.current && canResume(positionSeconds, duration)) {
+      try { event.currentTarget.currentTime = positionSeconds; } catch { /* media may not be ready */ }
+      resumeSeekAppliedRef.current = true;
+    }
+    updatePlayer(previous => ({ ...previous, durationSeconds: duration || previous.durationSeconds }));
+  };
+  const handleTimeUpdate = event => {
+    const position = event.currentTarget?.currentTime || 0;
+    if (position > 0) playerRef.current = { ...playerRef.current, positionSeconds: position };
+    savePlayer(playerRef.current);
+    armPlaybackTimer();
+    const now = Date.now();
+    if (lastProgressTickRef.current == null || now - lastProgressTickRef.current >= 1000) {
+      lastProgressTickRef.current = now;
+      setProgressPosition(position);
+    }
+    if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+    try { navigator.mediaSession.setPositionState({ duration: event.currentTarget.duration || playerRef.current.durationSeconds || 0, position }); } catch { /* duration 未就绪时浏览器会抛错 */ }
+  };
+  const handlePlay = () => {
+    setIsPlaying(true);
+    setAudioError(null);
+    updatePlayer(previous => ({ ...previous, isPlaying: true }));
+    if (playbackStatusRef.current === 'idle') changePlaybackStatus('loading');
+  };
+  const handlePause = event => {
+    if (event.currentTarget?.ended) return;
+    if (event.currentTarget && event.currentTarget.paused === false) return;
+    const position = event.currentTarget?.currentTime || 0;
+    setIsPlaying(false);
+    updatePlayer(previous => ({ ...previous, isPlaying: false, positionSeconds: position || previous.positionSeconds }));
+    changePlaybackStatus('idle');
+  };
+  const handlePlaying = () => {
+    setAudioError(null);
+    setIsPlaying(true);
+    updatePlayer(previous => ({ ...previous, isPlaying: true }));
+    changePlaybackStatus('playing');
+  };
+  const handleBuffering = () => {
+    if (!playerRef.current.isPlaying) return;
+    if (playbackStatusRef.current === 'playing') changePlaybackStatus('buffering');
+  };
+  const handleCanPlay = () => {
+    const status = playbackStatusRef.current;
+    if (status !== 'loading' && status !== 'buffering') return;
+    armPlaybackTimer();
+    if (playerRef.current.isPlaying) changePlaybackStatus('playing');
+  };
+  const handleError = () => setPlaybackFailure(PLAYBACK_TIMEOUT_MESSAGE);
   const catalog = useMemo(() => playableCatalog(catalogState.catalog), [catalogState.catalog]);
   const updatedAlbums = useMemo(() => selectUpdatedAlbums(catalog?.albums || [], favoriteAlbums, albumsSeenAt), [catalog, favoriteAlbums, albumsSeenAt]);
   const currentAlbum = catalog?.albums.find(album => album.id === route.albumId);
-  const routeViewKey = screenRouteKey(route);
   const hasCatalog = Boolean(catalogState.catalog);
   const loopingCurrentEpisode = isLoopingEpisode(player.currentEpisode);
 
   // Keep the previous episode available while the desktop player exits.
   const backgroundInert = queuePresent ? true : undefined;
   // oxlint-disable-next-line react/refs
-  const miniPlayer = playerVisible ? <MiniPlayer player={player.currentEpisode ? player : { ...player, currentEpisode: lastEpisodeRef.current }} audioRef={audioRef} isPlaying={isPlaying} audioError={audioError} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} onToggle={togglePlayback} onAdjacent={playAdjacent} onRetry={retryPlayback} onOpenQueue={openQueue} queueButtonRef={queueButtonRef} onSeek={updatePosition} isClosing={playerClosing} onExited={handlePlayerExited} inert={backgroundInert} /> : null;
+  const miniPlayer = playerVisible ? <MiniPlayer player={player.currentEpisode ? player : { ...player, currentEpisode: lastEpisodeRef.current }} audioRef={audioRef} isPlaying={isPlaying} playbackStatus={playbackStatus} audioError={audioError} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} onToggle={togglePlayback} onAdjacent={playAdjacent} onRetry={retryPlayback} onOpenQueue={openQueue} queueButtonRef={queueButtonRef} onSeek={updatePosition} isClosing={playerClosing} onExited={handlePlayerExited} inert={backgroundInert} /> : null;
 
   return (
     <main ref={appRef} className="app">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {desktopLayout ? (
         <DesktopNav
           route={route}
@@ -773,15 +1110,15 @@ export default function App({ initialCatalog = null }) {
         {!hasCatalog ? <div className="full-state">
           {catalogState.loading ? <><div className="loading-dot" /><p>正在准备 NIO Radio…</p></> : <><CircleAlert size={28} /><h1>目录暂时无法加载</h1><p>请检查网络后重试，已缓存的节目仍可继续播放。</p><button type="button" className="primary-button" onClick={retryCatalog}><RotateCcw size={17} />重新加载</button></>}
         </div> : <div key={routeViewKey} className="route-view" data-route-motion={routeMotion}>
-          {route.screen === 'home' ? <HomeScreen catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
+          {route.screen === 'home' ? <HomeScreen catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
           {route.screen === 'albums' ? <AlbumsScreen catalog={catalog} onBack={goBack} onSearch={openSearch} onOpenAlbum={openAlbum} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'search' ? <SearchScreen catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'favorites' ? <FavoritesScreen catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'album' && currentAlbum ? <AlbumScreen album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} /> : null}
+          {route.screen === 'album' && currentAlbum ? <AlbumScreen album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} onEpisodesRendered={handleAlbumEpisodesRendered} currentEpisodeId={liveId != null ? null : player.currentEpisode?.id} isPlaying={isPlaying && liveId == null} positionSeconds={progressPosition} durationSeconds={player.durationSeconds} /> : null}
           {route.screen === 'album' && !currentAlbum ? <div className="full-state"><h1>专辑不存在</h1><button type="button" className="secondary-button" onClick={() => go('/')}>返回首页</button></div> : null}
         </div>}
       </div>
-      <audio ref={audioRef} loop={loopingCurrentEpisode} playsInline preload="metadata" onLoadedMetadata={event => { const duration = event.currentTarget?.duration || 0; const { positionSeconds } = playerRef.current; if (!resumeSeekAppliedRef.current && canResume(positionSeconds, duration)) { try { event.currentTarget.currentTime = positionSeconds; } catch { /* media may not be ready */ } resumeSeekAppliedRef.current = true; } setPlayer(previous => ({ ...previous, durationSeconds: duration || previous.durationSeconds })); }} onTimeUpdate={event => { const position = event.currentTarget?.currentTime || 0; if (position > 0) playerRef.current = { ...playerRef.current, positionSeconds: position }; savePlayer(playerRef.current); if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return; try { navigator.mediaSession.setPositionState({ duration: event.currentTarget.duration || playerRef.current.durationSeconds || 0, position }); } catch { /* duration 未就绪时浏览器会抛错 */ } }} onPlay={() => { setIsPlaying(true); setAudioError(null); setPlayer(previous => ({ ...previous, isPlaying: true })); }} onPause={event => { if (event.currentTarget?.ended) return; const position = event.currentTarget?.currentTime || 0; setIsPlaying(false); setPlayer(previous => ({ ...previous, isPlaying: false, positionSeconds: position || previous.positionSeconds })); }} onError={() => setPlaybackFailure('音频加载失败，请检查网络后重试')} onEnded={handleEnded} />
+      <audio ref={audioRef} loop={loopingCurrentEpisode} playsInline preload="metadata" onLoadedMetadata={handleLoadedMetadata} onTimeUpdate={handleTimeUpdate} onPlay={handlePlay} onPause={handlePause} onPlaying={handlePlaying} onWaiting={handleBuffering} onStalled={handleBuffering} onCanPlay={handleCanPlay} onError={handleError} onEnded={handleEnded} />
       {liveEpisode ? <LivePlayer key={liveEpisode.id} episode={liveEpisode} onStop={stopLive} inert={backgroundInert} /> : miniPlayer}
       {queuePresent ? <QueueSheet queue={player.queue} history={player.history} currentEpisodeId={player.currentEpisode?.id} laterEpisodes={laterEpisodes} activeTab={queueTab} setActiveTab={setQueueTab} isClosing={queueClosing} onExited={handleQueueExited} onClose={closeQueue} onPlay={playQueueEpisode} onPlayLater={playLaterEpisode} onPlayNext={playNextEpisode} onRemove={removeQueueEpisode} catalog={catalog} onAddLater={addToLater} onRemoveLater={removeFromLater} onMoveLater={moveFromLater} sleepTimer={sleepTimer} onSetSleepTimer={setSleepMode} allowEpisodeEnd={!loopingCurrentEpisode} onShareEpisode={shareEpisode} /> : null}
     </main>

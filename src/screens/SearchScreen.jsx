@@ -4,21 +4,23 @@ import { sortAlbumsForDirectory } from '../catalog';
 import { AlbumResults } from '../components/AlbumResults';
 import { CatalogNotice } from '../components/CatalogNotice';
 import { CategorySections } from '../components/CategorySections';
+import { useStableArray } from '../hooks/useStableArray';
 
 export const SearchScreen = memo(function SearchScreen({ catalog, searchQuery = '', onBack, onQueryChange, onOpenAlbum, pinnedFirst = false, favoriteIds, onToggleFavorite, stale = false, refreshing = false, catalogError = null, onRetry }) {
   const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
   const inputRef = useRef(null);
-  const searching = debouncedQuery.trim().length > 0;
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
+  const searching = normalizedQuery.length > 0;
   const clearQuery = useCallback(() => {
     onQueryChange('');
     window.requestAnimationFrame(() => inputRef.current?.focus());
   }, [onQueryChange]);
   const filtered = useMemo(() => {
     if (!searching) return [];
-    const base = pinnedFirst ? sortAlbumsForDirectory(catalog.albums, favoriteIds) : catalog.albums;
-    const value = debouncedQuery.trim().toLowerCase();
-    return base.filter(album => `${album.name} ${album.description} ${album.host}`.toLowerCase().includes(value));
-  }, [catalog.albums, debouncedQuery, pinnedFirst, favoriteIds, searching]);
+    return catalog.albums.filter(album => `${album.name} ${album.description} ${album.host}`.toLowerCase().includes(normalizedQuery));
+  }, [catalog.albums, normalizedQuery, searching]);
+  const ordered = useMemo(() => (pinnedFirst && filtered.length ? sortAlbumsForDirectory(filtered, favoriteIds) : filtered), [favoriteIds, filtered, pinnedFirst]);
+  const results = useStableArray(ordered);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(searchQuery), 120);
@@ -41,7 +43,7 @@ export const SearchScreen = memo(function SearchScreen({ catalog, searchQuery = 
         <div className="section-heading-row"><h1>全部专辑</h1><span key={searching ? filtered.length : catalog.albums.length} className="section-count" aria-live="polite">{searching ? filtered.length : catalog.albums.length}</span></div>
         {searching ? (
           <>
-            <AlbumResults albums={filtered} onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <AlbumResults albums={results} resetKey={`search:${normalizedQuery}`} onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
             {!filtered.length ? <div className="empty-state">没有找到匹配的专辑</div> : null}
           </>
         ) : (

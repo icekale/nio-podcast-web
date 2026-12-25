@@ -124,6 +124,30 @@ describe('MiniPlayer skip buttons', () => {
     expect(container.querySelector('.mini-toggle path')?.getAttribute('d')).toBe(canonicalD(PauseIcon));
   });
 
+  it('reflects loading without claiming pause', () => {
+    const player = playerWith([{ id: 1, title: 'A', audioUrl: 'https://cdn.example/a.mp3' }]);
+    const { container } = render(<MiniPlayer player={player} isPlaying playbackStatus="loading" onToggle={() => {}} />);
+
+    expect(screen.getByRole('button', { name: '加载中' })).toBeInTheDocument();
+    expect(container.querySelector('.mini-toggle .player-spinner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '暂停' })).not.toBeInTheDocument();
+    expect(screen.getByText('缓冲中…')).toBeInTheDocument();
+  });
+
+  it('reflects buffering during playback', () => {
+    const player = playerWith([{ id: 1, title: 'A', audioUrl: 'https://cdn.example/a.mp3' }]);
+    const { container, rerender } = render(<MiniPlayer player={player} isPlaying playbackStatus="buffering" onToggle={() => {}} />);
+
+    expect(screen.getByRole('button', { name: '加载中' })).toBeInTheDocument();
+    expect(container.querySelector('.player-spinner')).toBeInTheDocument();
+
+    rerender(<MiniPlayer player={player} isPlaying playbackStatus="playing" onToggle={() => {}} />);
+
+    expect(screen.getByRole('button', { name: '暂停' })).toBeInTheDocument();
+    expect(container.querySelector('.player-spinner')).not.toBeInTheDocument();
+    expect(screen.queryByText('缓冲中…')).not.toBeInTheDocument();
+  });
+
 });
 
 describe('MiniPlayer progress slider', () => {

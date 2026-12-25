@@ -83,6 +83,17 @@ h1, h2, p { margin: 0; }
   padding-bottom: calc(max(10rem, var(--mini-player-height, 0px)) + max(var(--space-3), env(safe-area-inset-bottom)) + var(--space-2));
   scroll-padding-bottom: calc(max(10rem, var(--mini-player-height, 0px)) + max(var(--space-3), env(safe-area-inset-bottom)) + var(--space-2));
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .screen { min-height: 100dvh; }
 .route-view { min-height: 100%; }
 .desktop-nav { display: none; }
@@ -150,6 +161,7 @@ h1, h2, p { margin: 0; }
   font-weight: 600;
   white-space: nowrap;
 }
+.live-stop-button { color: var(--danger); }
 
 .recommendation-panel {
   display: grid;
@@ -204,7 +216,7 @@ h1, h2, p { margin: 0; }
 .section-count { display: inline-block; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.95rem; animation: count-pop 160ms ease-out; }
 @keyframes count-pop { from { opacity: 0.4; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 .episode-list { border-top: 1px solid var(--line); }
-.episode-row { display: flex; align-items: center; gap: var(--space-2); min-height: 5.75rem; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.episode-row { position: relative; display: flex; align-items: center; gap: var(--space-2); min-height: 5.75rem; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .episode-main, .album-result, .queue-row-main {
   display: flex;
   align-items: center;
@@ -234,6 +246,9 @@ h1, h2, p { margin: 0; }
 .meta-divider { color: var(--line); }
 .episode-progress-label { color: var(--teal-dark); }
 .episode-row.is-active .episode-title { color: var(--teal-dark); }
+.episode-playing-icon { display: inline-flex; margin-right: 0.35rem; color: var(--teal-dark); vertical-align: -0.15em; }
+.episode-progress-track { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; overflow: hidden; background: var(--line); pointer-events: none; }
+.episode-progress-fill { display: block; width: 0; height: 100%; background: var(--teal-dark); transition: width 240ms linear; }
 .episode-action { position: relative; flex: 0 0 auto; }
 .empty-state { padding: 3rem 1rem; color: var(--muted-strong); text-align: center; }
 .favorites-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: 4rem 1rem 5rem; color: var(--muted-strong); text-align: center; }
@@ -356,6 +371,7 @@ h1, h2, p { margin: 0; }
 .mini-copy strong { overflow: hidden; font-size: 0.9rem; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
 .mini-copy span { overflow: hidden; margin-top: 0.15rem; color: var(--muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 .player-control { flex: 0 0 auto; background: var(--surface-soft); }
+.player-spinner { animation: spin 900ms linear infinite; }
 .player-control:disabled { opacity: 0.35; pointer-events: none; }
 .player-control:hover { color: var(--teal-dark); }
 .queue-control { color: var(--ink); }

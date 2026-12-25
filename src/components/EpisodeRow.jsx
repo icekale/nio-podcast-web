@@ -1,17 +1,22 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Clock3, ListPlus, MoreHorizontal } from 'lucide-react';
+import { Clock3, ListPlus, MoreHorizontal, Music2, Volume2 } from 'lucide-react';
 import { Artwork } from './Artwork';
 import { formatDate, formatDuration } from '../format';
 
-export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, progress = 0, action, mainLabel }) {
+export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, isPlaying = false, progress = 0, action, mainLabel }) {
   const live = episode.playbackMode === 'live';
+  const progressPercent = Math.min(Math.max(Number(progress) || 0, 0), 100);
   return (
-    <li className={`episode-row${active ? ' is-active' : ''}`} data-episode-id={episode.id}>
-      <button type="button" className="episode-main" aria-label={mainLabel} disabled={live && !episode.audioUrl} onClick={() => onPlay(episode)}>
+    <li className={`episode-row${active ? ' is-active' : ''}`} data-episode-id={episode.id} aria-current={active ? 'true' : undefined}>
+      <button type="button" className="episode-main" aria-label={mainLabel} aria-current={active ? 'true' : undefined} disabled={live && !episode.audioUrl} onClick={() => onPlay(episode)}>
         <Artwork src={episode.albumPic} darkSrc={episode.albumPicDark} alt="" className="episode-art" />
         <span className="episode-copy">
-          <span className="episode-title">{live ? <span className="live-badge">LIVE</span> : null}{episode.title}</span>
+          <span className="episode-title">
+            {live ? <span className="live-badge">LIVE</span> : null}
+            {active ? <span className="episode-playing-icon" aria-hidden="true">{isPlaying ? <Volume2 size={15} /> : <Music2 size={15} />}</span> : null}
+            {episode.title}
+          </span>
           <span className="episode-meta">
             <span>{episode.albumName || 'NIO Radio'}</span>
             {live && !episode.audioUrl ? <span>暂无音源</span> : null}
@@ -21,12 +26,13 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = f
                 <Clock3 size={14} aria-hidden="true" />
                 <span>{formatDuration(episode.duration)}</span>
                 {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{formatDate(episode.onlineTime)}</span></> : null}
-                {progress > 0 ? <span className="episode-progress-label">已听{Math.round(progress)}%</span> : null}
+                {progressPercent > 0 ? <span className="episode-progress-label">已听{Math.round(progressPercent)}%</span> : null}
               </>
             ) : null}
           </span>
         </span>
       </button>
+      {active ? <span className="episode-progress-track" aria-hidden="true"><span className="episode-progress-fill" style={{ width: `${progressPercent}%` }} /></span> : null}
       {action ? <div className="episode-action">{action}</div> : null}
     </li>
   );

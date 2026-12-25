@@ -21,10 +21,10 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favorite
         {updatedAlbums.length ? (
           <section className="favorites-updates" aria-labelledby="favorites-updates-title">
             <div className="section-heading-row"><h2 id="favorites-updates-title">有更新</h2><span className="section-count">{updatedAlbums.length}</span></div>
-            <AlbumResults albums={updatedAlbums} onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <AlbumResults albums={updatedAlbums} resetKey="favorites-updates" onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
           </section>
         ) : null}
-        {favorites.length ? <AlbumResults albums={favorites} onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : (
+        {favorites.length ? <AlbumResults albums={favorites} resetKey="favorites" onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : (
           <div className="favorites-empty">
             <Heart size={32} aria-hidden="true" />
             <h2>还没有收藏专辑</h2>
