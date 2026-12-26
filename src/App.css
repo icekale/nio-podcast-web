@@ -172,14 +172,8 @@ h1, h2, p { margin: 0; }
   background: var(--aqua);
 }
 .recommendation-copy { min-width: 0; }
-.section-kicker {
-  display: block;
-  margin-bottom: var(--space-2);
-  color: var(--teal-dark);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
+.radio-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
+.radio-switch button { font-weight: 600; }
 .recommendation-copy h1 { font-size: clamp(1.5rem, 8vw, 2rem); line-height: 1.12; font-weight: 650; letter-spacing: 0; }
 .recommendation-copy h2 {
   display: -webkit-box;

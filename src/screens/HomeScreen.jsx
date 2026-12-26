@@ -1,20 +1,24 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Heart, List, Loader2, Square } from 'lucide-react';
 import { Pause, Play } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { getBeijingDayKey, prioritizeCities, selectHomeEpisodes } from '../catalog';
+import { prioritizeCities, selectHomeEpisodes, TOPIC_CATEGORY_LABELS, TOPIC_CATEGORY_ORDER } from '../catalog';
 import { Artwork } from '../components/Artwork';
 import { CatalogNotice } from '../components/CatalogNotice';
 import { EpisodeRow } from '../components/EpisodeRow';
-import { formatDuration } from '../format';
+import { EpisodeLibrary } from '../episodeLibrary';
+import { COMMUTES, personalRadio, radioPreferences } from '../personalRadio';
+import { formatClock, formatDuration } from '../format';
 import { syncIosStatusBar } from '../iosSupport';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
-
 import { useStored } from '../hooks/useStored';
 
 const cityIds = value => Array.isArray(value) ? value.filter(Number.isInteger) : [];
 
-export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+export const HomeScreen = memo(function HomeScreen({ catalog, favorites = [], daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+  const library = useContext(EpisodeLibrary);
+  const [preferences, setPreferences] = useStored('nio_radio_v1', radioPreferences);
+  const personal = preferences.enabled;
   const [cities, setCities] = useStored('nio_cities_v1', cityIds);
   const cityOptions = useMemo(() => catalog.albums.filter(album => album.name?.trim().endsWith('城市资讯'))
     .sort((a, b) => a.name.localeCompare(b.name, 'zh')), [catalog.albums]);
@@ -26,7 +30,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
   useEffect(() => {
     const refresh = () => {
       const current = Date.now();
-      setToday(previous => getBeijingDayKey(previous) === getBeijingDayKey(current) ? previous : current);
+      setToday(previous => Math.floor(previous / 3600000) === Math.floor(current / 3600000) ? previous : current);
     };
     const timer = window.setInterval(refresh, 60 * 1000);
     document.addEventListener('visibilitychange', refresh);
@@ -37,6 +41,10 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
   }, []);
 
   const selection = useMemo(() => {
+    if (personal) return personalRadio({
+      albums: catalog.albums, daytime: daytimeEpisodes || [], cities, favorites, preferences,
+      now: today, progress: library?.progress, speed: library?.speed,
+    });
     const fallback = selectHomeEpisodes(catalog.albums, today);
     if (!daytimeEpisodes?.length) return fallback;
     const daytimeIds = new Set(daytimeEpisodes.map(episode => String(episode.id)));
@@ -46,19 +54,21 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
       heading: '日间',
       episodes: [...daytimeEpisodes, ...dailyEpisodes.filter(episode => !daytimeIds.has(String(episode.id)))],
     };
-  }, [catalog.albums, daytimeEpisodes, today]);
+  }, [catalog.albums, daytimeEpisodes, today, personal, cities, favorites, preferences, library?.progress, library?.speed]);
   const { recordings, episodes } = useMemo(() => {
-    const ordered = prioritizeCities(selection.episodes, catalog.albums, cities, today);
+    const ordered = personal ? selection.episodes : prioritizeCities(selection.episodes, catalog.albums, cities, today);
     if (!liveEpisodes?.length) return { recordings: ordered, episodes: ordered };
     const liveIds = new Set(liveEpisodes.map(episode => String(episode.id)));
     const recordings = ordered.filter(episode => !liveIds.has(String(episode.id)));
     return { recordings, episodes: [...liveEpisodes, ...recordings] };
-  }, [selection.episodes, liveEpisodes, catalog.albums, cities, today]);
+  }, [personal, selection.episodes, liveEpisodes, catalog.albums, cities, today]);
   const recommendation = recordings[0];
   const liveActive = liveId != null;
   const loading = playbackStatus === 'loading' || playbackStatus === 'buffering';
-  const playingRecommendation = Boolean(!liveActive && recommendation && player.currentEpisode?.id === recommendation.id);
-  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(episodes, 20, 'home');
+  const sameMix = !personal || (player.queue?.length === recordings.length &&
+    recordings.every((item, index) => item.id === player.queue[index].id && item.playbackMode === player.queue[index].playbackMode));
+  const playingRecommendation = Boolean(!liveActive && sameMix && recommendation && player.currentEpisode?.id === recommendation.id);
+  const { visibleAlbums: visibleEpisodes, hasMore, loadMore, sentinelRef } = useVisibleAlbums(episodes, 20, personal ? 'mix' : 'home');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -114,14 +124,16 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
 
       <section ref={recommendationRef} className="recommendation-panel" aria-labelledby="recommendation-title">
         <div className="recommendation-copy">
-          <span className="section-kicker">TODAY</span>
-          <h1 id="recommendation-title">今日推荐</h1>
+          <div className="radio-switch">
+            <h1 id="recommendation-title">{personal ? '我的电台' : '今日推荐'}</h1>
+            <button type="button" className="text-action" onClick={() => setPreferences(prev => ({ ...prev, enabled: !prev.enabled }))}>{personal ? '今日推荐' : '我的电台'}</button>
+          </div>
           {recommendation ? (
             <>
               <h2>{recommendation.title}</h2>
               <p>{recommendation.albumName || 'NIO Radio'} <span aria-hidden="true">·</span> {formatDuration(recommendation.duration)}</p>
             </>
-          ) : <p>今天还没有新的节目</p>}
+          ) : <p>{personal ? '没有时长合适的未听节目，试试更长的通勤时间' : '今天还没有新的节目'}</p>}
         </div>
         <Artwork src={recommendation?.albumPic} darkSrc={recommendation?.albumPicDark} alt="" className="recommendation-art" />
         <button type="button" className="primary-button" disabled={!recordings.length} onClick={() => (playingRecommendation ? onTogglePlayback() : onPlayAll(recordings))}>
@@ -140,6 +152,25 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
           <h2 id="updates-title">{selection.heading}</h2>
           <span className="section-count">{episodes.length}</span>
         </div>
+        {personal && <>
+          <div className="list-tools">
+            <select className="compact-select" aria-label="通勤时长" value={preferences.minutes}
+              onChange={event => setPreferences(prev => ({ ...prev, minutes: Number(event.target.value) }))}>
+              {COMMUTES.map(minutes => <option value={minutes} key={minutes}>通勤 {minutes} 分钟</option>)}
+            </select>
+            <span className="section-count">预计收听 {formatClock(selection.total)}</span>
+          </div>
+          <details className="city-options">
+            <summary>内容偏好{preferences.topics.length ? ' · ' + preferences.topics.length : ''}</summary>
+            <div className="list-tools">
+              {TOPIC_CATEGORY_ORDER.map(id => <label key={id} className="compact-check">
+                <input type="checkbox" checked={preferences.topics.includes(id)} onChange={() => setPreferences(prev => ({
+                  ...prev, topics: prev.topics.includes(id) ? prev.topics.filter(topic => topic !== id) : [...prev.topics, id],
+                }))} />{TOPIC_CATEGORY_LABELS[id]}
+              </label>)}
+            </div>
+          </details>
+        </>}
         {cityOptions.length > 0 && <details className="city-options">
           <summary>城市偏好{cities.length ? ' · ' + cities.length : ''}</summary>
           <div className="list-tools">

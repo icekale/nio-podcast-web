@@ -52,6 +52,21 @@ const callbacks = {
 };
 
 describe('HomeScreen playback control', () => {
+  it('remembers commute choices and replaces a different queue starting with the same item', () => {
+    const onPlayAll = vi.fn();
+    const props = { ...callbacks, catalog, onPlayAll, player: { ...player(true), queue: [episode, { id: 2 }] } };
+    try {
+      const { unmount } = render(<HomeScreen {...props} />);
+      fireEvent.click(screen.getByText('我的电台'));
+      fireEvent.change(screen.getByLabelText('通勤时长'), { target: { value: '15' } });
+      fireEvent.click(screen.getByText('全部播放'));
+      expect(onPlayAll).toHaveBeenCalledWith([episode]);
+      unmount();
+      render(<HomeScreen {...props} />);
+      expect(screen.getByLabelText('通勤时长')).toHaveValue('15');
+    } finally { localStorage.removeItem('nio_radio_v1'); }
+  });
+
   it('keeps the brand title and syncs theme color across scroll and unmount', () => {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
