@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Square } from 'lucide-react';
+import { useListeningTime } from '../hooks/useListeningTime';
 import { Artwork } from './Artwork';
 
 const LIVE_CONNECT_TIMEOUT_MS = 15 * 1000;
 
 export function LivePlayer({ episode, onStop, inert = false }) {
   const audioRef = useRef(null);
+  useListeningTime(audioRef, episode);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState('connecting');
   const url = episode.audioUrl;

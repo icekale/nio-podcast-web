@@ -216,6 +216,31 @@ test.describe('app smoke', () => {
     expect(Math.abs(restored.y + restored.height - (844 - 12))).toBeLessThanOrEqual(1);
   });
 
+  test('exports a local annual report as a PNG on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.addInitScript(() => {
+      const date = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+      localStorage.setItem('nio_listening_v1_' + date, JSON.stringify({
+        episodes: { 12: { title: '回顾这一年的新车与生活'.repeat(5), album: '汽车电台', host: '小李', ms: 3720000 } },
+        periods: { 早晨: 3720000 },
+      }));
+    });
+    await page.goto('/favorites');
+    await page.getByText('收听统计与年度报告').click();
+    await expect(page.getByText('累计 1 小时 2 分钟')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    const downloaded = page.waitForEvent('download');
+    await page.getByRole('button', { name: '保存年度报告图片' }).click();
+    const file = await downloaded;
+    expect(file.suggestedFilename()).toMatch(/^NIO-Radio-[0-9]{4}[.]png$/);
+    const bytes = [];
+    for await (const chunk of await file.createReadStream()) bytes.push(chunk);
+    const png = Buffer.concat(bytes);
+    expect(png.toString('ascii', 1, 4)).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBe(1380);
+  });
+
   test('desktop favorites page renders', async ({ page }) => {
     await page.goto('/favorites');
     await expect(page.getByRole('heading', { name: '专辑收藏' })).toBeVisible();

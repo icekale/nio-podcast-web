@@ -1,12 +1,14 @@
-import { memo, useContext, useMemo } from 'react';
+import { memo, useContext, useMemo, useState } from 'react';
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useEpisodeIndex } from '../hooks/useEpisodeIndex';
 import { EpisodeLibrary } from '../episodeLibrary';
 import { EpisodeRow } from '../components/EpisodeRow';
+import { ListeningReport } from '../components/ListeningReport';
 import { AlbumResults } from '../components/AlbumResults';
 import { CatalogNotice } from '../components/CatalogNotice';
 
 export const FavoritesScreen = memo(function FavoritesScreen({ catalog, readTimes, onPlay, onMarkRead, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
+  const [showReport, setShowReport] = useState(false);
   const library = useContext(EpisodeLibrary);
   const saved = library?.favorites ?? [];
   const { items, error, retry } = useEpisodeIndex(updatedAlbums, readTimes);
@@ -26,6 +28,10 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, readTime
       <CatalogNotice stale={stale} refreshing={refreshing} catalogError={catalogError} onRetry={onRetry} />
       <section className="search-results" aria-labelledby="favorites-title">
         <div className="section-heading-row"><h1 id="favorites-title">专辑收藏</h1><span className="section-count">{favorites.length}</span></div>
+        <details className="city-options" onToggle={event => setShowReport(event.currentTarget.open)}>
+          <summary>收听统计与年度报告</summary>
+          {showReport && <ListeningReport />}
+        </details>
         {saved.length > 0 && <section className="favorites-updates" aria-label="单集收藏">
           <div className="section-heading-row"><h2>单集收藏</h2><span className="section-count">{saved.length}</span></div>
           <ul className="episode-list">{saved.map(item => <EpisodeRow key={item.id} episode={item} onPlay={episode => onPlay(episode, saved)} />)}</ul>

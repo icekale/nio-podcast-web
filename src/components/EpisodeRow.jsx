@@ -5,7 +5,7 @@ import { EpisodeLibrary, resumePoint } from '../episodeLibrary';
 import { Artwork } from './Artwork';
 import { formatDate, formatDuration } from '../format';
 
-export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, isPlaying = false, progress = 0, action, mainLabel }) {
+export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, isPlaying = false, progress = 0, action, mainLabel, dateLabel }) {
   const live = episode.playbackMode === 'live';
   const library = useContext(EpisodeLibrary);
   const entry = !live && library?.progress[episode.id];
@@ -32,7 +32,7 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = f
                 <span className="meta-divider" aria-hidden="true">|</span>
                 <Clock3 size={14} aria-hidden="true" />
                 <span>{formatDuration(episode.duration)}</span>
-                {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{formatDate(episode.onlineTime)}</span></> : null}
+                {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{dateLabel || formatDate(episode.onlineTime)}</span></> : null}
                 {done ? <span className="episode-progress-label">已听完</span> : progressPercent > 0 ? <span className="episode-progress-label">已听{Math.min(99, Math.round(progressPercent))}%</span> : null}
               </>
             ) : null}

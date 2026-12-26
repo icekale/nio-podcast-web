@@ -5,6 +5,7 @@ import { MorphIcon } from 'morphicons/react';
 import { prioritizeCities, selectHomeEpisodes, TOPIC_CATEGORY_LABELS, TOPIC_CATEGORY_ORDER } from '../catalog';
 import { Artwork } from '../components/Artwork';
 import { CatalogNotice } from '../components/CatalogNotice';
+import { OnThisDay } from '../components/OnThisDay';
 import { EpisodeRow } from '../components/EpisodeRow';
 import { EpisodeLibrary } from '../episodeLibrary';
 import { COMMUTES, personalRadio, radioPreferences } from '../personalRadio';
@@ -180,6 +181,7 @@ export const HomeScreen = memo(function HomeScreen({ catalog, favorites = [], da
             </label>)}
           </div>
         </details>}
+        <OnThisDay albums={catalog.albums} now={today} onPlay={onPlay} player={player} liveId={liveId} />
         {episodes.length ? (
           <>
             <ul className="episode-list">

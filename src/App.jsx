@@ -36,6 +36,7 @@ import { MiniPlayer } from './components/MiniPlayer';
 import { QueueSheet } from './components/QueueSheet';
 import { applyEpisodeToAudio, canPlayAudioUrl, unsupportedAudioMessage } from './iosSupport';
 import { useDesktopLayout } from './hooks/useDesktopLayout';
+import { useListeningTime } from './hooks/useListeningTime';
 import { useScrollHidden } from './hooks/useScrollHidden';
 import { AlbumScreen } from './screens/AlbumScreen';
 import { AlbumsScreen } from './screens/AlbumsScreen';
@@ -108,6 +109,7 @@ export default function App({ initialCatalog = null }) {
   const [announcement, setAnnouncement] = useState('');
   const [queueTab, setQueueTab] = useState('queue');
   const audioRef = useRef(null);
+  useListeningTime(audioRef, player.currentEpisode);
   const appRef = useRef(null);
   const playerRef = useRef(player);
   const laterEpisodesRef = useRef(laterEpisodes);

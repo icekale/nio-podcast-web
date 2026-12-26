@@ -250,6 +250,12 @@ h1, h2, p { margin: 0; }
 .favorites-empty h2 { margin: 0.5rem 0 0; color: var(--ink); font-size: 1.15rem; font-weight: 620; }
 .favorites-empty p { max-width: 24rem; margin: 0; font-size: 0.88rem; }
 .favorites-empty .secondary-button { margin-top: var(--space-2); }
+.listening-report { display: grid; gap: var(--space-3); padding: var(--space-4); margin-bottom: var(--space-4); background: var(--surface-soft); border-radius: var(--radius-sm); font-size: .9rem; overflow-wrap: anywhere; }
+.listening-report h3, .listening-report ol { margin: 0; font-size: inherit; }
+.listening-report ol { padding-left: 1.4rem; line-height: 1.8; }
+.listening-report span { color: var(--muted-strong); }
+.listening-report strong { color: var(--teal-dark); }
+.listening-report .secondary-button { background: var(--surface); justify-self: start; }
 .favorites-updates { margin-bottom: var(--space-5); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
 .favorites-updates .section-heading-row h2 { color: var(--teal-dark); }
 .notice-bar {
