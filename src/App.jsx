@@ -7,7 +7,6 @@ import { isLoopingEpisode } from './customAlbums';
 import { DAYTIME_REFRESH_MS, getDaytimeEpisodes } from './api';
 import {
   PLAYER_STORAGE_KEY,
-  canResume,
   createPlayerState,
   enqueueEpisodes,
   insertNext,
@@ -43,6 +42,7 @@ import { AlbumsScreen } from './screens/AlbumsScreen';
 import { FavoritesScreen } from './screens/FavoritesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { EpisodeLibrary, resumePoint, useEpisodeLibrary } from './episodeLibrary';
 import './App.css';
 
 const CATALOG_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
@@ -133,10 +133,13 @@ export default function App({ initialCatalog = null }) {
 
   useLayoutEffect(() => {
     playerRef.current = player;
+  }, [player]);
+
+  useLayoutEffect(() => {
     laterEpisodesRef.current = laterEpisodes;
     favoriteAlbumsRef.current = favoriteAlbums;
     sleepTimerRef.current = sleepTimer;
-  }, [favoriteAlbums, laterEpisodes, player, sleepTimer]);
+  }, [favoriteAlbums, laterEpisodes, sleepTimer]);
 
   const updatePlayer = useCallback(updater => {
     setPlayer(previous => {
@@ -154,6 +157,15 @@ export default function App({ initialCatalog = null }) {
       setAnnouncement(message);
     }, ANNOUNCEMENT_DEBOUNCE_MS);
   }, []);
+
+  const library = useEpisodeLibrary(announce);
+  const { remember, progress, speed } = library;
+  const playbackRate = isLoopingEpisode(player.currentEpisode) ? 1 : speed;
+  useEffect(() => {
+    const audio = audioRef.current;
+    audio.defaultPlaybackRate = playbackRate;
+    audio.playbackRate = playbackRate;
+  }, [playbackRate, player.currentEpisode?.id]);
 
   useEffect(() => () => {
     if (announcementTimerRef.current) window.clearTimeout(announcementTimerRef.current);
@@ -553,10 +565,13 @@ export default function App({ initialCatalog = null }) {
   useEffect(() => { savePlayer(player); }, [player, savePlayer]);
   useEffect(() => { savePlayer(playerRef.current, true); }, [player.currentEpisode?.id, savePlayer]);
   useEffect(() => {
-    const save = () => savePlayer(playerRef.current, true);
+    const save = () => {
+      remember(playerRef.current);
+      savePlayer(playerRef.current, true);
+    };
     window.addEventListener('pagehide', save);
     return () => window.removeEventListener('pagehide', save);
-  }, [savePlayer]);
+  }, [remember, savePlayer]);
 
   const setPlaybackFailure = useCallback(message => {
     setAudioError(message);
@@ -632,7 +647,7 @@ export default function App({ initialCatalog = null }) {
     announce(`正在重试：${episode.title}`);
     resumeSeekAppliedRef.current = false;
     const result = applyEpisodeToAudio(audio, episode, { play: true, forceReload: true });
-    if (canResume(positionSeconds, durationSeconds)) {
+    if (positionSeconds > 0 && positionSeconds < durationSeconds) {
       try {
         audio.currentTime = positionSeconds;
         resumeSeekAppliedRef.current = true;
@@ -661,7 +676,7 @@ export default function App({ initialCatalog = null }) {
     if (shouldPlay) changePlaybackStatus('loading');
     resumeSeekAppliedRef.current = false;
     const result = applyEpisodeToAudio(audio, episode, { play: shouldPlay });
-    if (canResume(positionSeconds, durationSeconds)) {
+    if (positionSeconds > 0 && positionSeconds < durationSeconds) {
       try {
         audio.currentTime = positionSeconds;
         resumeSeekAppliedRef.current = true;
@@ -755,6 +770,12 @@ export default function App({ initialCatalog = null }) {
 
   const startPlayback = useCallback((episode, visibleQueue = null) => {
     if (!episode) return;
+    const current = playerRef.current;
+    const same = current.currentEpisode?.id === episode.id;
+    remember(current);
+    const saved = progress[episode.id];
+    const position = same && !audioRef.current?.ended ? current.positionSeconds : resumePoint(saved);
+    const duration = (same && current.durationSeconds) || saved?.duration || Number(episode.duration) / 1000 || 0;
     setLiveId(null);
     if (isLoopingEpisode(episode) && sleepTimerRef.current?.mode === 'episode-end') setSleepTimer(null);
     setAudioError(null);
@@ -779,22 +800,21 @@ export default function App({ initialCatalog = null }) {
       return;
     }
     changePlaybackStatus('loading');
-    const sameEpisode = playerRef.current.currentEpisode?.id === episode.id;
     if (audioRef.current) {
-      if (sameEpisode) {
-        try { audioRef.current.currentTime = 0; } catch { /* media may not be ready */ }
-      }
-      trackPlaybackPromise(applyEpisodeToAudio(audioRef.current, episode, { play: true }), episode);
+      resumeSeekAppliedRef.current = position === 0;
+      trackPlaybackPromise(applyEpisodeToAudio(audioRef.current, episode, { play: true, seekSeconds: position }), episode);
     }
     updatePlayer(previous => {
-      let next = previous;
-      if (visibleQueue?.length) next = enqueueEpisodes(next, visibleQueue);
-      next = selectEpisode(next, episode, next.queue);
-      return { ...next, history: recordHistory(previous.history, episode), isPlaying: true };
+      const base = visibleQueue?.length ? enqueueEpisodes(previous, visibleQueue) : previous;
+      const next = selectEpisode(base, episode, base.queue);
+      return {
+        ...next, history: recordHistory(previous.history, episode), isPlaying: true,
+        positionSeconds: position, durationSeconds: duration,
+      };
     });
     setIsPlaying(true);
     announce(`正在播放：${episode.title}`);
-  }, [announce, changePlaybackStatus, setPlaybackFailure, trackPlaybackPromise, updatePlayer]);
+  }, [announce, changePlaybackStatus, progress, remember, setPlaybackFailure, trackPlaybackPromise, updatePlayer]);
 
   const pausePlayback = useCallback(() => {
     const audio = audioRef.current;
@@ -826,10 +846,11 @@ export default function App({ initialCatalog = null }) {
   const handleEnded = useCallback(() => {
     const previous = playerRef.current;
     const completedEpisode = previous.currentEpisode;
+    remember(previous, true);
     if (completedEpisode) removeFromLater(completedEpisode.id);
     if (sleepTimerRef.current?.mode === 'episode-end') {
       setSleepTimer(null);
-      updatePlayer(state => ({ ...state, isPlaying: false }));
+      updatePlayer(state => ({ ...state, positionSeconds: 0, isPlaying: false }));
       setIsPlaying(false);
       changePlaybackStatus('idle');
       announce('睡眠定时结束，已暂停播放');
@@ -844,21 +865,22 @@ export default function App({ initialCatalog = null }) {
           ...previous,
           queueIndex: cursor,
           currentEpisode: candidate,
-          positionSeconds: 0,
-          durationSeconds: 0,
+          positionSeconds: resumePoint(progress[candidate.id]),
+          durationSeconds: progress[candidate.id]?.duration || Number(candidate.duration) / 1000 || 0,
           error: null,
         };
         break;
       }
       cursor += 1;
     }
-    if (next === previous) next = { ...previous, isPlaying: false };
+    if (next === previous) next = { ...previous, positionSeconds: 0, isPlaying: false };
     const hasNext = Boolean(next.currentEpisode && next.currentEpisode.id !== previous.currentEpisode?.id);
     if (hasNext) {
+      resumeSeekAppliedRef.current = !next.positionSeconds;
       changePlaybackStatus('loading');
       if (audioRef.current) {
         trackPlaybackPromise(
-          applyEpisodeToAudio(audioRef.current, next.currentEpisode, { play: true, seekSeconds: 0 }),
+          applyEpisodeToAudio(audioRef.current, next.currentEpisode, { play: true, seekSeconds: next.positionSeconds }),
           next.currentEpisode,
         );
       }
@@ -872,7 +894,7 @@ export default function App({ initialCatalog = null }) {
       isPlaying: hasNext,
     });
     setIsPlaying(hasNext);
-  }, [announce, changePlaybackStatus, removeFromLater, trackPlaybackPromise, updatePlayer]);
+  }, [announce, changePlaybackStatus, progress, remember, removeFromLater, trackPlaybackPromise, updatePlayer]);
 
   const resumePlayback = useCallback(() => {
     const audio = audioRef.current;
@@ -981,9 +1003,10 @@ export default function App({ initialCatalog = null }) {
       navigator.mediaSession.setPositionState({
         duration: player.durationSeconds || 0,
         position: player.positionSeconds || 0,
+        playbackRate,
       });
     } catch { /* duration 未就绪时浏览器会抛错 */ }
-  }, [liveEpisode, player.positionSeconds, player.durationSeconds]);
+  }, [liveEpisode, player.positionSeconds, player.durationSeconds, playbackRate]);
 
   const setSleepMode = useCallback(mode => {
     if (!mode) {
@@ -1024,9 +1047,15 @@ export default function App({ initialCatalog = null }) {
   }, [announce, updatePlayer]);
   const removeQueueEpisode = useCallback(id => {
     const removed = playerRef.current.queue.find(episode => String(episode.id) === String(id));
-    updatePlayer(previous => removeFromQueue(previous, id));
+    if (removed?.id === playerRef.current.currentEpisode?.id) remember(playerRef.current);
+    updatePlayer(previous => {
+      const next = removeFromQueue(previous, id);
+      if (!next.currentEpisode || previous.currentEpisode === next.currentEpisode) return next;
+      const entry = progress[next.currentEpisode.id];
+      return { ...next, positionSeconds: resumePoint(entry), durationSeconds: entry?.duration || 0 };
+    });
     if (removed) announce(`已从播放列表移除：${removed.title}`);
-  }, [announce, updatePlayer]);
+  }, [announce, progress, remember, updatePlayer]);
   const updatePosition = event => {
     const position = Number(event.currentTarget.value);
     if (!Number.isFinite(position)) return;
@@ -1040,16 +1069,18 @@ export default function App({ initialCatalog = null }) {
   };
   const handleLoadedMetadata = event => {
     armPlaybackTimer();
+    event.currentTarget.playbackRate = playbackRate;
     const duration = event.currentTarget?.duration || 0;
     const { positionSeconds } = playerRef.current;
-    if (!resumeSeekAppliedRef.current && canResume(positionSeconds, duration)) {
+    if (!resumeSeekAppliedRef.current && positionSeconds > 0 && positionSeconds < duration) {
       try { event.currentTarget.currentTime = positionSeconds; } catch { /* media may not be ready */ }
-      resumeSeekAppliedRef.current = true;
     }
+    resumeSeekAppliedRef.current = true;
     updatePlayer(previous => ({ ...previous, durationSeconds: duration || previous.durationSeconds }));
   };
   const handleTimeUpdate = event => {
     const position = event.currentTarget?.currentTime || 0;
+    if (event.currentTarget.ended || !resumeSeekAppliedRef.current) return;
     if (position > 0) playerRef.current = { ...playerRef.current, positionSeconds: position };
     savePlayer(playerRef.current);
     armPlaybackTimer();
@@ -1059,7 +1090,7 @@ export default function App({ initialCatalog = null }) {
       setProgressPosition(position);
     }
     if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
-    try { navigator.mediaSession.setPositionState({ duration: event.currentTarget.duration || playerRef.current.durationSeconds || 0, position }); } catch { /* duration 未就绪时浏览器会抛错 */ }
+    try { navigator.mediaSession.setPositionState({ duration: event.currentTarget.duration || playerRef.current.durationSeconds || 0, position, playbackRate }); } catch { /* duration 未就绪时浏览器会抛错 */ }
   };
   const handlePlay = () => {
     setIsPlaying(true);
@@ -1072,6 +1103,7 @@ export default function App({ initialCatalog = null }) {
     if (event.currentTarget?.ended) return;
     if (event.currentTarget && event.currentTarget.paused === false) return;
     const position = event.currentTarget?.currentTime || 0;
+    remember({ ...playerRef.current, positionSeconds: position || playerRef.current.positionSeconds });
     setIsPlaying(false);
     updatePlayer(previous => ({ ...previous, isPlaying: false, positionSeconds: position || previous.positionSeconds }));
     changePlaybackStatus('idle');
@@ -1105,6 +1137,7 @@ export default function App({ initialCatalog = null }) {
   const miniPlayer = playerVisible ? <MiniPlayer player={player.currentEpisode ? player : { ...player, currentEpisode: lastEpisodeRef.current }} audioRef={audioRef} isPlaying={isPlaying} playbackStatus={playbackStatus} audioError={audioError} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} onToggle={togglePlayback} onAdjacent={playAdjacent} onRetry={retryPlayback} onOpenQueue={openQueue} queueButtonRef={queueButtonRef} onSeek={updatePosition} isClosing={playerClosing} hidden={playerHidden} onExited={handlePlayerExited} inert={backgroundInert} /> : null;
 
   return (
+    <EpisodeLibrary.Provider value={library}>
     <main ref={appRef} className="app">
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {desktopLayout ? (
@@ -1128,7 +1161,7 @@ export default function App({ initialCatalog = null }) {
           {route.screen === 'home' ? <HomeScreen catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
           {route.screen === 'albums' ? <AlbumsScreen catalog={catalog} onBack={goBack} onSearch={openSearch} onOpenAlbum={openAlbum} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'search' ? <SearchScreen catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'favorites' ? <FavoritesScreen catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
+          {route.screen === 'favorites' ? <FavoritesScreen onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'album' && currentAlbum ? <AlbumScreen album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} onEpisodesRendered={handleAlbumEpisodesRendered} currentEpisodeId={liveId != null ? null : player.currentEpisode?.id} isPlaying={isPlaying && liveId == null} positionSeconds={progressPosition} durationSeconds={player.durationSeconds} /> : null}
           {route.screen === 'album' && !currentAlbum ? <div className="full-state"><h1>专辑不存在</h1><button type="button" className="secondary-button" onClick={() => go('/')}>返回首页</button></div> : null}
         </div>}
@@ -1137,5 +1170,6 @@ export default function App({ initialCatalog = null }) {
       {liveEpisode ? <LivePlayer key={liveEpisode.id} episode={liveEpisode} onStop={stopLive} inert={backgroundInert} /> : miniPlayer}
       {queuePresent ? <QueueSheet queue={player.queue} history={player.history} currentEpisodeId={player.currentEpisode?.id} laterEpisodes={laterEpisodes} activeTab={queueTab} setActiveTab={setQueueTab} isClosing={queueClosing} onExited={handleQueueExited} onClose={closeQueue} onPlay={playQueueEpisode} onPlayLater={playLaterEpisode} onPlayNext={playNextEpisode} onRemove={removeQueueEpisode} catalog={catalog} onAddLater={addToLater} onRemoveLater={removeFromLater} onMoveLater={moveFromLater} sleepTimer={sleepTimer} onSetSleepTimer={setSleepMode} allowEpisodeEnd={!loopingCurrentEpisode} onShareEpisode={shareEpisode} /> : null}
     </main>
+    </EpisodeLibrary.Provider>
   );
 }

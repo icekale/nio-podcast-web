@@ -1,8 +1,9 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp, CircleAlert, ListPlus, MoreHorizontal, Music2, RotateCcw, Share2, Timer, Trash2, X } from 'lucide-react';
 import { getEpisodes } from '../api';
 import { Artwork } from './Artwork';
-import { EpisodeRow } from './EpisodeRow';
+import { EpisodeLibrary, SPEEDS } from '../episodeLibrary';
+import { EpisodeRow, SaveEpisode } from './EpisodeRow';
 import { formatDuration } from '../format';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
 import { lockBodyScroll } from '../iosSupport';
@@ -203,7 +204,10 @@ export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpis
   const [notice, setNotice] = useState('');
   const noticeTimer = useRef(null);
   const tabRefs = useRef(new Map());
-  const items = activeTab === 'queue' ? queue : activeTab === 'history' ? history : laterEpisodes;
+  const library = useContext(EpisodeLibrary);
+  const [unfinished, setUnfinished] = useState(false);
+  const recent = unfinished ? history.filter(item => !library?.progress[item.id]?.done) : history;
+  const items = activeTab === 'queue' ? queue : activeTab === 'history' ? recent : laterEpisodes;
 
   useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
@@ -307,23 +311,31 @@ export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpis
       <button type="button" className="queue-backdrop" aria-label="关闭播放列表" tabIndex={-1} onClick={onClose} />
       <section ref={dialogRef} className={`queue-sheet${isClosing ? ' is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="queue-title" onAnimationEnd={handleAnimationEnd} onPointerDown={event => { startY.current = event.target.closest('.queue-scroll') ? null : event.clientY; }} onPointerUp={event => { if (startY.current !== null && event.clientY - startY.current > 80) onClose(); startY.current = null; }} onPointerCancel={() => { startY.current = null; }}>
         <div className="sheet-handle" aria-hidden="true" />
-        <div className="sheet-header"><h2 id="queue-title">播放列表</h2><div className="header-actions"><span className="sleep-trigger"><button type="button" className={`icon-button${sleepTimer ? ' is-active' : ''}`} aria-label="睡眠定时" aria-expanded={sleepOpen} aria-haspopup="menu" onClick={() => setSleepOpen(open => !open)}><Timer size={20} /></button>{sleepOpen ? <div className="sleep-menu" role="menu">{SLEEP_OPTIONS.map(minutes => <button key={minutes} type="button" role="menuitem" aria-pressed={sleepTimer?.mode === 'minutes' && sleepTimer.minutes === minutes} onClick={() => { onSetSleepTimer(minutes); setSleepOpen(false); }}>{minutes} 分钟</button>)}{allowEpisodeEnd ? <button type="button" role="menuitem" aria-pressed={sleepTimer?.mode === 'episode-end'} onClick={() => { onSetSleepTimer('episode-end'); setSleepOpen(false); }}>本集结束</button> : null}{sleepTimer ? <button type="button" role="menuitem" onClick={() => { onSetSleepTimer(null); setSleepOpen(false); }}>关闭定时</button> : null}</div> : null}</span><button ref={closeRef} type="button" className="icon-button" aria-label="收起播放列表" onClick={onClose}><X size={21} /></button></div></div>
+        <div className="sheet-header"><h2 id="queue-title">播放列表</h2><div className="header-actions">
+          <span className="sleep-trigger"><button type="button" className={`icon-button${sleepTimer ? ' is-active' : ''}`} aria-label="睡眠定时" aria-expanded={sleepOpen} aria-haspopup="menu" onClick={() => setSleepOpen(open => !open)}><Timer size={20} /></button>{sleepOpen ? <div className="sleep-menu" role="menu">{SLEEP_OPTIONS.map(minutes => <button key={minutes} type="button" role="menuitem" aria-pressed={sleepTimer?.mode === 'minutes' && sleepTimer.minutes === minutes} onClick={() => { onSetSleepTimer(minutes); setSleepOpen(false); }}>{minutes} 分钟</button>)}{allowEpisodeEnd ? <button type="button" role="menuitem" aria-pressed={sleepTimer?.mode === 'episode-end'} onClick={() => { onSetSleepTimer('episode-end'); setSleepOpen(false); }}>本集结束</button> : null}{sleepTimer ? <button type="button" role="menuitem" onClick={() => { onSetSleepTimer(null); setSleepOpen(false); }}>关闭定时</button> : null}</div> : null}</span>
+          {library && allowEpisodeEnd && <select aria-label="播放倍速" className="compact-select" value={library.speed} onChange={e => library.setSpeed(Number(e.target.value))}>
+            {SPEEDS.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+          </select>}
+          <button ref={closeRef} type="button" className="icon-button" aria-label="收起播放列表" onClick={onClose}><X size={21} /></button></div></div>
         <div className="queue-tabs" role="tablist" aria-label="播放内容">
           <button ref={element => tabRefs.current.set('queue', element)} id="queue-tab" tabIndex={activeTab === 'queue' ? 0 : -1} type="button" role="tab" aria-controls="queue-panel" aria-label="播放列表" aria-selected={activeTab === 'queue'} className={activeTab === 'queue' ? 'is-selected' : ''} onKeyDown={handleTabKeyDown} onClick={() => selectTab('queue')}>播放列表 <span aria-hidden="true">{queue.length}</span></button>
           <button ref={element => tabRefs.current.set('history', element)} id="history-tab" tabIndex={activeTab === 'history' ? 0 : -1} type="button" role="tab" aria-controls="queue-panel" aria-label="最近听过" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-selected' : ''} onKeyDown={handleTabKeyDown} onClick={() => selectTab('history')}>最近听过 <span aria-hidden="true">{history.length}</span></button>
           <button ref={element => tabRefs.current.set('later', element)} id="later-tab" tabIndex={activeTab === 'later' ? 0 : -1} type="button" role="tab" aria-controls="queue-panel" aria-label="稍后播放" aria-selected={activeTab === 'later'} className={activeTab === 'later' ? 'is-selected' : ''} onKeyDown={handleTabKeyDown} onClick={() => selectTab('later')}>稍后播放 <span aria-hidden="true">{laterEpisodes.length}</span></button>
         </div>
+        {activeTab === 'history' && <label className="compact-check"><input type="checkbox" checked={unfinished} onChange={e => setUnfinished(e.target.checked)} />只看未听完</label>}
         {activeTab === 'later' && !pickerOpen ? <div className="later-add-row"><span>保存的节目</span><button type="button" className="secondary-button" aria-label="添加节目" disabled={!catalog} onClick={() => { if (catalog) setPickerOpen(true); }}><ListPlus size={16} />添加节目</button></div> : null}
         {notice ? <div className="later-notice" role="status" aria-live="polite">{notice}</div> : null}
         <div id="queue-panel" className="queue-scroll" role="tabpanel" aria-labelledby={`${activeTab}-tab`}>
           {pickerOpen ? <LaterPicker catalog={catalog} onBack={() => setPickerOpen(false)} onAdd={handleAddLater} /> : items.length ? <ul className="queue-list">{items.map((episode, index) => {
             if (activeTab === 'later') return <LaterQueueRow key={`${episode.id}-${index}`} episode={episode} index={index} count={items.length} onPlay={() => onPlayLater(episode)} onRemove={onRemoveLater} onMove={onMoveLater} menuOpen={laterActionsFor === episode.id} onToggleMenu={open => setLaterActionsFor(open ? episode.id : null)} />;
+            const entry = library?.progress[episode.id];
             const active = activeTab === 'queue' && currentEpisodeId === episode.id;
             return <li key={`${episode.id}-${index}`} style={{ '--i': Math.min(index, 8) }} className={`queue-row${active ? ' is-current' : ''}${actionsFor === episode.id ? ' is-menu-open' : ''}`}>
-              <button type="button" className="queue-row-main" aria-label={activeTab === 'later' ? episode.title : undefined} onClick={() => (activeTab === 'later' ? onPlayLater(episode) : onPlay(episode))}><Artwork src={episode.albumPic} darkSrc={episode.albumPicDark} alt="" className="queue-art" /><span className="queue-copy"><strong>{episode.title}</strong><span>{episode.albumName || 'NIO Radio'} <span aria-hidden="true">·</span> {formatDuration(episode.duration)}</span></span>{active ? <span className="queue-playing" aria-label="正在播放"><Music2 size={18} /></span> : null}</button>
-              {activeTab === 'queue' ? <div className="queue-actions"><button type="button" className="icon-button" aria-label={`管理 ${episode.title}`} aria-expanded={actionsFor === episode.id} aria-haspopup="menu" aria-controls={`queue-menu-${episode.id}`} onClick={() => setActionsFor(actionsFor === episode.id ? null : episode.id)}><MoreHorizontal size={20} /></button>{actionsFor === episode.id ? <div id={`queue-menu-${episode.id}`} className="row-action-menu" role="menu"><button type="button" role="menuitem" onClick={() => { onPlayNext(episode); setActionsFor(null); }}><ListPlus size={16} />下一首播放</button>{Number(episode.albumId) ? <button type="button" role="menuitem" onClick={async () => { setActionsFor(null); const result = await onShareEpisode(episode); if (result === 'copied') { window.clearTimeout(noticeTimer.current); setNotice('已复制分享链接'); noticeTimer.current = window.setTimeout(() => setNotice(''), 2400); } }}><Share2 size={16} />分享</button> : null}<button type="button" role="menuitem" onClick={() => { onRemove(episode.id); setActionsFor(null); }}><Trash2 size={16} />移出列表</button></div> : null}</div> : null}
+              <button type="button" className="queue-row-main" aria-label={activeTab === 'later' ? episode.title : undefined} onClick={() => (activeTab === 'later' ? onPlayLater(episode) : onPlay(episode))}><Artwork src={episode.albumPic} darkSrc={episode.albumPicDark} alt="" className="queue-art" /><span className="queue-copy"><strong>{episode.title}</strong><span>{episode.albumName || 'NIO Radio'} <span aria-hidden="true">·</span> {formatDuration(episode.duration)}{entry?.done ? ' · 已听完' : entry?.duration ? ' · 已听' + Math.min(99, Math.round(entry.position * 100 / entry.duration)) + '%' : ''}</span></span>{active ? <span className="queue-playing" aria-label="正在播放"><Music2 size={18} /></span> : null}</button>
+              {activeTab === 'queue' ? <div className="queue-actions"><button type="button" className="icon-button" aria-label={`管理 ${episode.title}`} aria-expanded={actionsFor === episode.id} aria-haspopup="menu" aria-controls={`queue-menu-${episode.id}`} onClick={() => setActionsFor(actionsFor === episode.id ? null : episode.id)}><MoreHorizontal size={20} /></button>{actionsFor === episode.id ? <div id={`queue-menu-${episode.id}`} className="row-action-menu" role="menu"><button type="button" role="menuitem" onClick={() => { onPlayNext(episode); setActionsFor(null); }}><ListPlus size={16} />下一首播放</button>
+                <SaveEpisode episode={episode} onClose={() => setActionsFor(null)} />{Number(episode.albumId) ? <button type="button" role="menuitem" onClick={async () => { setActionsFor(null); const result = await onShareEpisode(episode); if (result === 'copied') { window.clearTimeout(noticeTimer.current); setNotice('已复制分享链接'); noticeTimer.current = window.setTimeout(() => setNotice(''), 2400); } }}><Share2 size={16} />分享</button> : null}<button type="button" role="menuitem" onClick={() => { onRemove(episode.id); setActionsFor(null); }}><Trash2 size={16} />移出列表</button></div> : null}</div> : null}
             </li>;
-          })}</ul> : <div className="queue-empty"><Music2 size={28} /><p>{activeTab === 'queue' ? '播放列表是空的' : activeTab === 'history' ? '还没有听过的节目' : '稍后播放是空的'}</p><span>选择一个节目后，它会出现在这里</span></div>}
+          })}</ul> : <div className="queue-empty"><Music2 size={28} /><p>{activeTab === 'queue' ? '播放列表是空的' : activeTab === 'history' ? (unfinished ? '没有未听完的节目' : '还没有听过的节目') : '稍后播放是空的'}</p><span>选择一个节目后，它会出现在这里</span></div>}
         </div>
       </section>
     </div>

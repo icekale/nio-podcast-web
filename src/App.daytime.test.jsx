@@ -154,7 +154,7 @@ describe('daytime home playlist', () => {
     const episodes = Array.from({ length: 25 }, (_, index) => ({ ...daytimeEpisode, id: index + 10, title: `日间节目${index + 1}` }));
     getDaytimeEpisodes.mockImplementation(() => Promise.resolve({ episodes: episodes.map(item => ({ ...item })), liveEpisodes: [] }));
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-12-25T04:00:00Z'));
+    vi.setSystemTime(catalogEpisode.onlineTime);
     try {
       const { container } = render(<App />);
       await act(() => vi.advanceTimersByTimeAsync(0));

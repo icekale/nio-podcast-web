@@ -1,9 +1,12 @@
-import { memo, useMemo } from 'react';
+import { memo, useContext, useMemo } from 'react';
 import { ArrowLeft, Heart } from 'lucide-react';
+import { EpisodeLibrary } from '../episodeLibrary';
+import { EpisodeRow } from '../components/EpisodeRow';
 import { AlbumResults } from '../components/AlbumResults';
 import { CatalogNotice } from '../components/CatalogNotice';
 
-export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
+export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
+  const saved = useContext(EpisodeLibrary)?.favorites ?? [];
   const favorites = useMemo(() => {
     const byId = new Map(catalog.albums.map(album => [Number(album.id), album]));
     return favoriteIds.map(Number).filter(id => byId.has(id)).map(id => byId.get(id));
@@ -18,6 +21,10 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, favorite
       <CatalogNotice stale={stale} refreshing={refreshing} catalogError={catalogError} onRetry={onRetry} />
       <section className="search-results" aria-labelledby="favorites-title">
         <div className="section-heading-row"><h1 id="favorites-title">专辑收藏</h1><span className="section-count">{favorites.length}</span></div>
+        {saved.length > 0 && <section className="favorites-updates" aria-label="单集收藏">
+          <div className="section-heading-row"><h2>单集收藏</h2><span className="section-count">{saved.length}</span></div>
+          <ul className="episode-list">{saved.map(item => <EpisodeRow key={item.id} episode={item} onPlay={episode => onPlay(episode, saved)} />)}</ul>
+        </section>}
         {updatedAlbums.length ? (
           <section className="favorites-updates" aria-labelledby="favorites-updates-title">
             <div className="section-heading-row"><h2 id="favorites-updates-title">有更新</h2><span className="section-count">{updatedAlbums.length}</span></div>

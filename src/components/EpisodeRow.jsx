@@ -1,12 +1,19 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Clock3, ListPlus, MoreHorizontal, Music2, Volume2 } from 'lucide-react';
+import { Bookmark, Clock3, ListPlus, MoreHorizontal, Music2, Volume2 } from 'lucide-react';
+import { EpisodeLibrary, resumePoint } from '../episodeLibrary';
 import { Artwork } from './Artwork';
 import { formatDate, formatDuration } from '../format';
 
 export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, isPlaying = false, progress = 0, action, mainLabel }) {
   const live = episode.playbackMode === 'live';
-  const progressPercent = Math.min(Math.max(Number(progress) || 0, 0), 100);
+  const library = useContext(EpisodeLibrary);
+  const entry = !live && library?.progress[episode.id];
+  const previous = resumePoint(entry);
+  const percent = active || !previous ? progress : previous / entry.duration * 100;
+  const progressPercent = Math.min(Math.max(Number(percent) || 0, 0), 100);
+  const done = entry?.done && !(active && progressPercent > 0);
+  const controls = action ?? (!live && library && <LaterEpisodeAction episode={episode} />);
   return (
     <li className={`episode-row${active ? ' is-active' : ''}`} data-episode-id={episode.id} aria-current={active ? 'true' : undefined}>
       <button type="button" className="episode-main" aria-label={mainLabel} aria-current={active ? 'true' : undefined} disabled={live && !episode.audioUrl} onClick={() => onPlay(episode)}>
@@ -26,17 +33,26 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = f
                 <Clock3 size={14} aria-hidden="true" />
                 <span>{formatDuration(episode.duration)}</span>
                 {episode.onlineTime ? <><span className="meta-divider" aria-hidden="true">|</span><span>{formatDate(episode.onlineTime)}</span></> : null}
-                {progressPercent > 0 ? <span className="episode-progress-label">已听{Math.round(progressPercent)}%</span> : null}
+                {done ? <span className="episode-progress-label">已听完</span> : progressPercent > 0 ? <span className="episode-progress-label">已听{Math.min(99, Math.round(progressPercent))}%</span> : null}
               </>
             ) : null}
           </span>
         </span>
       </button>
       {active ? <span className="episode-progress-track" aria-hidden="true"><span className="episode-progress-fill" style={{ width: `${progressPercent}%` }} /></span> : null}
-      {action ? <div className="episode-action">{action}</div> : null}
+      {controls ? <div className="episode-action">{controls}</div> : null}
     </li>
   );
 });
+
+export function SaveEpisode({ episode, onClose }) {
+  const library = useContext(EpisodeLibrary);
+  if (!library) return null;
+  const saved = library.savedIds.has(String(episode.id));
+  return <button type="button" role="menuitem" onClick={() => { library.toggle(episode); onClose(); }}>
+    <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />{saved ? '取消单集收藏' : '收藏单集'}
+  </button>;
+}
 
 export function LaterEpisodeAction({ episode, onAdd }) {
   const [open, setOpen] = useState(false);
@@ -81,8 +97,11 @@ export function LaterEpisodeAction({ episode, onAdd }) {
 
   return (
     <>
-      <button ref={triggerRef} type="button" className="icon-button" aria-label={`管理 ${episode.title}`} aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={() => setOpen(previous => !previous)}><MoreHorizontal size={15} aria-hidden="true" /></button>
-      {open ? <div id={menuId} className="row-action-menu" role="menu"><button type="button" role="menuitem" aria-label="稍后播放" onClick={handleAdd}><ListPlus size={16} />稍后播放</button></div> : null}
+      <button ref={triggerRef} type="button" className="icon-button" aria-label={`${onAdd ? '管理' : '更多操作'} ${episode.title}`} aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={() => setOpen(previous => !previous)}><MoreHorizontal size={15} aria-hidden="true" /></button>
+      {open ? <div id={menuId} className="row-action-menu" role="menu">
+        {onAdd && <button type="button" role="menuitem" aria-label="稍后播放" onClick={handleAdd}><ListPlus size={16} />稍后播放</button>}
+        <SaveEpisode episode={episode} onClose={() => setOpen(false)} />
+      </div> : null}
       {notice ? <span className="episode-action-notice" role="status" aria-live="polite">{notice}</span> : null}
     </>
   );

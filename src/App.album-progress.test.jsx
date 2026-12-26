@@ -75,6 +75,29 @@ describe('album current row and progress', () => {
     expect(row.querySelector('.episode-progress-fill').style.width).toBe('25%');
   });
 
+  it('resumes after switching, persists speed and distinguishes completion from pause', async () => {
+    const { container } = render(<App initialCatalog={catalog} />);
+    await waitFor(() => expect(albumRow(container, 2)).toBeInTheDocument());
+    const play = id => fireEvent.click(albumRow(container, id).querySelector('.episode-main'));
+    play(1);
+    const audio = container.querySelector('audio');
+    audio.currentTime = 23;
+    fireEvent.timeUpdate(audio);
+    play(2);
+    expect(albumRow(container, 1)).toHaveTextContent('已听38%');
+    play(1);
+    expect(audio.currentTime).toBe(23);
+    fireEvent.ended(audio);
+    expect(albumRow(container, 1)).toHaveTextContent('已听完');
+    fireEvent.click(screen.getByRole('button', { name: '管理 第一集' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: '收藏单集' }));
+    expect(JSON.parse(localStorage.nio_saved_episodes_v1)[0].id).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: '打开播放列表' }));
+    fireEvent.change(screen.getByLabelText('播放倍速'), { target: { value: '1.5' } });
+    expect(audio.playbackRate).toBe(1.5);
+    expect(localStorage.nio_speed_v1).toBe('1.5');
+  });
+
   it('throttles album progress updates to once per second', async () => {
     let now = 5000;
     const dateNow = vi.spyOn(Date, 'now').mockImplementation(() => now);

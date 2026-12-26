@@ -452,7 +452,11 @@ h1, h2, p { margin: 0; }
   to { opacity: 0; transform: translate3d(-50%, 100%, 0); }
 }
 .sheet-handle { width: 3.5rem; height: 0.3rem; margin: 0 auto var(--space-4); border-radius: var(--radius-pill); background: var(--line); }
-.sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.compact-select, .compact-check { min-height: 44px; font: inherit; font-size: .875rem; color: var(--teal-dark); }
+.compact-select { max-width: 100%; padding: 0 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.compact-check { display: inline-flex; align-items: center; gap: .4rem; }
+.compact-check input { accent-color: var(--teal-dark); }
+.sheet-header { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
 .sleep-trigger { position: relative; }
 .icon-button.is-active { color: var(--teal-dark); }
