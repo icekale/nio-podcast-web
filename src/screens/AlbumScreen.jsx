@@ -7,6 +7,7 @@ import { EpisodeRow, LaterEpisodeAction } from '../components/EpisodeRow';
 const MAX_DEEP_LINK_AUTO_PAGES = 10;
 
 export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack, onPlay, onAddLater, onEpisodesRendered, currentEpisodeId = null, isPlaying = false, positionSeconds = 0, durationSeconds = 0 }) {
+  const [ascending, setAscending] = useState(false);
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -17,11 +18,11 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
 
   const loadPage = useCallback(async pageNumber => {
     const sequence = ++requestSeq.current;
-    if (pageNumber === 1) setEpisodes([]);
+    if (pageNumber === 1) { setEpisodes([]); setHasMore(false); }
     setLoading(true);
     setError(null);
     try {
-      const result = await getEpisodes(album.id, pageNumber);
+      const result = await getEpisodes(album.id, pageNumber, 30, undefined, ascending);
       if (sequence !== requestSeq.current) return;
       setEpisodes(previous => pageNumber === 1 ? result.episodes : [...previous, ...result.episodes]);
       setPage(pageNumber);
@@ -34,7 +35,7 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
     } finally {
       if (sequence === requestSeq.current) setLoading(false);
     }
-  }, [album.id]);
+  }, [album.id, ascending]);
 
   useEffect(() => {
     loadPage(1);
@@ -76,6 +77,12 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
       </header>
       <section className="album-content" aria-labelledby="album-episodes-title">
         <div className="album-intro"><Artwork src={album.imageUrl} darkSrc={album.imageUrlDark} alt="" className="album-hero-art" /><div><h2 id="album-episodes-title">节目列表</h2><p>{album.description || 'NIO Radio 精选内容'}</p></div></div>
+        <div className="list-tools">
+          <select className="compact-select" aria-label="节目排序" value={ascending ? 'asc' : 'desc'} onChange={e => setAscending(e.target.value === 'asc')}>
+            <option value="desc">倒序 · 最新在前</option>
+            <option value="asc">正序 · 最早在前</option>
+          </select>
+        </div>
         {error ? <div className="inline-error" role="alert"><CircleAlert size={18} /><span>节目加载失败，请检查网络后重试</span><button type="button" onClick={() => loadPage(retryPage ?? page)}><RotateCcw size={16} />重新加载</button></div> : null}
         {loading && !episodes.length ? <div className="loading-state" role="status">正在加载节目…</div> : null}
         {episodes.length ? <ul className="episode-list album-episode-list">{episodes.map(episode => {

@@ -5,8 +5,11 @@ import { EpisodeRow } from '../components/EpisodeRow';
 import { AlbumResults } from '../components/AlbumResults';
 import { CatalogNotice } from '../components/CatalogNotice';
 
-export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
-  const saved = useContext(EpisodeLibrary)?.favorites ?? [];
+export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, onMarkRead, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
+  const library = useContext(EpisodeLibrary);
+  const saved = library?.favorites ?? [];
+  const updates = updatedAlbums.map(album => album.latestEpisode);
+  const unplayed = updates.filter(episode => episode.audioUrl && !library?.progress[episode.id]?.done);
   const favorites = useMemo(() => {
     const byId = new Map(catalog.albums.map(album => [Number(album.id), album]));
     return favoriteIds.map(Number).filter(id => byId.has(id)).map(id => byId.get(id));
@@ -28,7 +31,12 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, 
         {updatedAlbums.length ? (
           <section className="favorites-updates" aria-labelledby="favorites-updates-title">
             <div className="section-heading-row"><h2 id="favorites-updates-title">有更新</h2><span className="section-count">{updatedAlbums.length}</span></div>
-            <AlbumResults albums={updatedAlbums} resetKey="favorites-updates" onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            <div className="list-tools">
+              <button type="button" className="secondary-button" disabled={!unplayed.length} onClick={() => onPlay(unplayed[0], unplayed)}>播放未听节目</button>
+              <button type="button" className="text-action" onClick={() => onMarkRead(updatedAlbums)}>全部标为已读</button>
+            </div>
+            <ul className="episode-list">{updatedAlbums.map(album => <EpisodeRow key={album.id} episode={album.latestEpisode}
+              onPlay={item => { onPlay(item, updates); onMarkRead([album]); }} />)}</ul>
           </section>
         ) : null}
         {favorites.length ? <AlbumResults albums={favorites} resetKey="favorites" onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : (

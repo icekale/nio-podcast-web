@@ -103,7 +103,7 @@ function splitRadioList(items, now) {
   return { episodes, liveEpisodes: [...streams.values()] };
 }
 
-async function requestEpisodes(albumId, page, pageSize, fetchImpl) {
+async function requestEpisodes(albumId, page, pageSize, fetchImpl, ascending) {
   if (globalThis.navigator?.onLine === false) {
     throw new ApiError('OFFLINE', '当前处于离线状态');
   }
@@ -113,7 +113,7 @@ async function requestEpisodes(albumId, page, pageSize, fetchImpl) {
 
   const body = new URLSearchParams({
     albumId: String(albumId),
-    sorttype: '2',
+    sorttype: ascending ? '1' : '2',
     pagenum: String(page),
     pageSize: String(pageSize),
   });
@@ -238,10 +238,10 @@ export async function getDaytimeEpisodes(fetchImpl = globalThis.fetch) {
   return request;
 }
 
-export async function getEpisodes(albumId, page = 1, pageSize = 30, fetchImpl = globalThis.fetch) {
-  const custom = getCustomEpisodes(albumId, page, pageSize);
+export async function getEpisodes(albumId, page = 1, pageSize = 30, fetchImpl = globalThis.fetch, ascending = false) {
+  const custom = getCustomEpisodes(albumId, page, pageSize, ascending);
   if (custom) return custom;
-  const key = `${albumId}:${page}:${pageSize}`;
+  const key = `${albumId}:${page}:${pageSize}:${ascending}`;
   const cached = episodeCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
   if (cached) episodeCache.delete(key);
@@ -249,7 +249,7 @@ export async function getEpisodes(albumId, page = 1, pageSize = 30, fetchImpl = 
   const inFlight = episodeRequests.get(key);
   if (inFlight) return inFlight;
 
-  const request = requestEpisodes(albumId, page, pageSize, fetchImpl)
+  const request = requestEpisodes(albumId, page, pageSize, fetchImpl, ascending)
     .then(result => {
       episodeCache.set(key, { value: result, expiresAt: Date.now() + EPISODE_CACHE_TTL_MS });
       while (episodeCache.size > EPISODE_CACHE_MAX_ENTRIES) {

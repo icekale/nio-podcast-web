@@ -26,7 +26,7 @@ import {
   removeLaterEpisode,
   writeLaterEpisodes,
 } from './laterPlayback';
-import { ALBUM_SEEN_STORAGE_KEY, parseAlbumsSeenAt, readAlbumsSeenAt, writeAlbumsSeenAt } from './albumSeen';
+import { ALBUM_SEEN_STORAGE_KEY, parseAlbumsSeenAt, readAlbumsSeenAt } from './albumSeen';
 import { FAVORITE_ALBUMS_STORAGE_KEY, parseFavoriteAlbums, readFavoriteAlbums, writeFavoriteAlbums } from './favoriteAlbums';
 import { routeMotionFor, sameRoute, screenRouteKey } from './routeUtils';
 import { applyScrollPosition, readCurrentScroll, readScrollPositions, scrollKeyForPath, writeScrollPositions } from './scrollPositions';
@@ -43,6 +43,7 @@ import { FavoritesScreen } from './screens/FavoritesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { EpisodeLibrary, resumePoint, useEpisodeLibrary } from './episodeLibrary';
+import { storedMap, useStored } from './hooks/useStored';
 import './App.css';
 
 const CATALOG_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
@@ -90,6 +91,16 @@ export default function App({ initialCatalog = null }) {
   const [laterEpisodes, setLaterEpisodes] = useState(readLaterEpisodes);
   const [favoriteAlbums, setFavoriteAlbums] = useState(readFavoriteAlbums);
   const [albumsSeenAt, setAlbumsSeenAt] = useState(readAlbumsSeenAt);
+  const [readTimes, setReadTimes] = useStored('nio_subscription_reads_v1', storedMap);
+  const markRead = useCallback(albums => {
+    setReadTimes(previous => {
+      const next = { ...previous };
+      for (const album of albums) {
+        next[album.id] = Math.max(Number(next[album.id]) || 0, Number(album.latestEpisode?.onlineTime) || Date.now());
+      }
+      return next;
+    });
+  }, [setReadTimes]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState(null);
   const [playbackStatus, setPlaybackStatus] = useState('idle');
@@ -504,10 +515,11 @@ export default function App({ initialCatalog = null }) {
     const next = current.includes(id)
       ? latest.filter(item => item !== id)
       : [id, ...latest.filter(item => item !== id)];
+    if (!current.includes(id)) setReadTimes(previous => ({ ...previous, [id]: Date.now() }));
     writeFavoriteAlbums(next);
     favoriteAlbumsRef.current = next;
     setFavoriteAlbums(next);
-  }, []);
+  }, [setReadTimes]);
 
   const applyStoredPlayer = useCallback(next => {
     const previous = playerRef.current;
@@ -545,22 +557,31 @@ export default function App({ initialCatalog = null }) {
       return;
     }
     if (event.key === ALBUM_SEEN_STORAGE_KEY) {
-      setAlbumsSeenAt(parseAlbumsSeenAt(storageEventValue(event)));
+      const legacy = parseAlbumsSeenAt(storageEventValue(event));
+      setAlbumsSeenAt(legacy);
+      if (legacy) setReadTimes(previous => {
+        const next = { ...previous };
+        for (const id of favoriteAlbumsRef.current) next[id] = Math.max(next[id] || 0, legacy);
+        return next;
+      });
     }
-  }, [applyStoredPlayer]);
+  }, [applyStoredPlayer, setReadTimes]);
 
   useEffect(() => {
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, [handleStorage]);
 
-  // 订阅更新水位：进收藏页立刻落盘（关掉 App 也不会重复提醒），离开时才清掉内存里的角标，
-  // 于是页面上的「有更新」分区在本次浏览期间保持不变。
   useEffect(() => {
-    if (route.screen !== 'favorites') return undefined;
-    writeAlbumsSeenAt(Date.now());
-    return () => setAlbumsSeenAt(Date.now());
-  }, [route.screen]);
+    const missing = favoriteAlbums.filter(id => !readTimes[id]);
+    if (!missing.length) return;
+    const since = albumsSeenAt || Date.now();
+    setReadTimes(previous => {
+      const next = { ...previous };
+      for (const id of missing) next[id] = since;
+      return next;
+    });
+  }, [albumsSeenAt, favoriteAlbums, readTimes, setReadTimes]);
 
   useEffect(() => { savePlayer(player); }, [player, savePlayer]);
   useEffect(() => { savePlayer(playerRef.current, true); }, [player.currentEpisode?.id, savePlayer]);
@@ -1126,8 +1147,11 @@ export default function App({ initialCatalog = null }) {
   };
   const handleError = () => setPlaybackFailure(PLAYBACK_TIMEOUT_MESSAGE);
   const catalog = useMemo(() => playableCatalog(catalogState.catalog), [catalogState.catalog]);
-  const updatedAlbums = useMemo(() => selectUpdatedAlbums(catalog?.albums || [], favoriteAlbums, albumsSeenAt), [catalog, favoriteAlbums, albumsSeenAt]);
+  const updatedAlbums = useMemo(() => selectUpdatedAlbums(catalog?.albums || [], favoriteAlbums, albumsSeenAt, readTimes), [catalog, favoriteAlbums, albumsSeenAt, readTimes]);
   const currentAlbum = catalog?.albums.find(album => album.id === route.albumId);
+  useEffect(() => {
+    if (currentAlbum && updatedAlbums.includes(currentAlbum)) markRead([currentAlbum]);
+  }, [currentAlbum, updatedAlbums, markRead]);
   const hasCatalog = Boolean(catalogState.catalog);
   const loopingCurrentEpisode = isLoopingEpisode(player.currentEpisode);
 
@@ -1161,7 +1185,7 @@ export default function App({ initialCatalog = null }) {
           {route.screen === 'home' ? <HomeScreen catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
           {route.screen === 'albums' ? <AlbumsScreen catalog={catalog} onBack={goBack} onSearch={openSearch} onOpenAlbum={openAlbum} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'search' ? <SearchScreen catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'favorites' ? <FavoritesScreen onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
+          {route.screen === 'favorites' ? <FavoritesScreen onMarkRead={markRead} onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'album' && currentAlbum ? <AlbumScreen album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} onEpisodesRendered={handleAlbumEpisodesRendered} currentEpisodeId={liveId != null ? null : player.currentEpisode?.id} isPlaying={isPlaying && liveId == null} positionSeconds={progressPosition} durationSeconds={player.durationSeconds} /> : null}
           {route.screen === 'album' && !currentAlbum ? <div className="full-state"><h1>专辑不存在</h1><button type="button" className="secondary-button" onClick={() => go('/')}>返回首页</button></div> : null}
         </div>}

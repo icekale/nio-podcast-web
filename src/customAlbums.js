@@ -158,11 +158,11 @@ export function isLoopingEpisode(episode) {
   return episode?.playbackMode === 'loop-one';
 }
 
-export function getCustomEpisodes(albumId, page = 1, pageSize = 30) {
+export function getCustomEpisodes(albumId, page = 1, pageSize = 30, ascending = false) {
   if (!isCustomAlbumId(albumId)) return null;
   const size = Math.max(1, Number(pageSize) || 30);
   const start = Math.max(0, ((Number(page) || 1) - 1) * size);
-  const episodes = CUSTOM_WHITE_NOISE_EPISODES.slice(start, start + size);
+  const episodes = (ascending ? [...CUSTOM_WHITE_NOISE_EPISODES].reverse() : CUSTOM_WHITE_NOISE_EPISODES).slice(start, start + size);
   return {
     episodes,
     totalCount: CUSTOM_WHITE_NOISE_EPISODES.length,

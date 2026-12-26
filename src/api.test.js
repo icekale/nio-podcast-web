@@ -18,6 +18,12 @@ describe('audio API boundary', () => {
     expect(api.normalizeAudioUrl('')).toBe('');
   });
 
+  it('keeps both album sort orders in separate page caches', async () => {
+    const request = vi.fn(async (_, { body }) => responseFor({ dataList: [{ audioId: body.get('sorttype') }] }));
+    expect((await api.getEpisodes(5, 1, 30, request)).episodes[0].id).toBe('2');
+    expect((await api.getEpisodes(5, 1, 30, request, true)).episodes[0].id).toBe('1');
+  });
+
   it('maps episode fields and pagination from the public API', async () => {
     const fetchImpl = vi.fn(async (_url, options) => {
       const body = new URLSearchParams(options.body);

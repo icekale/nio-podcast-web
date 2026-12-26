@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Heart, List, Loader2, Square } from 'lucide-react';
 import { Pause, Play } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { getBeijingDayKey, selectHomeEpisodes } from '../catalog';
+import { getBeijingDayKey, prioritizeCities, selectHomeEpisodes } from '../catalog';
 import { Artwork } from '../components/Artwork';
 import { CatalogNotice } from '../components/CatalogNotice';
 import { EpisodeRow } from '../components/EpisodeRow';
@@ -10,7 +10,14 @@ import { formatDuration } from '../format';
 import { syncIosStatusBar } from '../iosSupport';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
 
+import { useStored } from '../hooks/useStored';
+
+const cityIds = value => Array.isArray(value) ? value.filter(Number.isInteger) : [];
+
 export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+  const [cities, setCities] = useStored('nio_cities_v1', cityIds);
+  const cityOptions = useMemo(() => catalog.albums.filter(album => album.name?.trim().endsWith('城市资讯'))
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh')), [catalog.albums]);
   const recommendationRef = useRef(null);
   const headerRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
@@ -41,11 +48,12 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
     };
   }, [catalog.albums, daytimeEpisodes, today]);
   const { recordings, episodes } = useMemo(() => {
-    if (!liveEpisodes?.length) return { recordings: selection.episodes, episodes: selection.episodes };
+    const ordered = prioritizeCities(selection.episodes, catalog.albums, cities, today);
+    if (!liveEpisodes?.length) return { recordings: ordered, episodes: ordered };
     const liveIds = new Set(liveEpisodes.map(episode => String(episode.id)));
-    const recordings = selection.episodes.filter(episode => !liveIds.has(String(episode.id)));
+    const recordings = ordered.filter(episode => !liveIds.has(String(episode.id)));
     return { recordings, episodes: [...liveEpisodes, ...recordings] };
-  }, [selection.episodes, liveEpisodes]);
+  }, [selection.episodes, liveEpisodes, catalog.albums, cities, today]);
   const recommendation = recordings[0];
   const liveActive = liveId != null;
   const loading = playbackStatus === 'loading' || playbackStatus === 'buffering';
@@ -132,6 +140,15 @@ export const HomeScreen = memo(function HomeScreen({ catalog, daytimeEpisodes = 
           <h2 id="updates-title">{selection.heading}</h2>
           <span className="section-count">{episodes.length}</span>
         </div>
+        {cityOptions.length > 0 && <details className="city-options">
+          <summary>城市偏好{cities.length ? ' · ' + cities.length : ''}</summary>
+          <div className="list-tools">
+            {cityOptions.map(album => <label className="compact-check" key={album.id}>
+              <input type="checkbox" checked={cities.includes(album.id)} onChange={() => setCities(ids => ids.includes(album.id) ? ids.filter(id => id !== album.id) : [...ids, album.id])} />
+              {album.name.trim().replace(/城市资讯$/, '')}
+            </label>)}
+          </div>
+        </details>}
         {episodes.length ? (
           <>
             <ul className="episode-list">

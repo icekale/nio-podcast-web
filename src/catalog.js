@@ -68,13 +68,24 @@ export function sortAlbumsForDirectory(albums, favoriteIds = []) {
   return [...favorites, ...pinned, ...boosted, ...sortAlbumsByLatest(rest), ...sortAlbumsByLatest(city)];
 }
 
-// 已收藏专辑里，在上次查看收藏页之后有新节目的那些。
-// 没有水位（首次使用）时返回空——不猜，避免一上来就把所有收藏标成「有更新」。
-export function selectUpdatedAlbums(albums, favoriteIds = [], seenAt = 0) {
-  const since = Number(seenAt) || 0;
-  if (!since) return [];
-  const favorites = new Set(favoriteIds.map(Number).filter(Number.isFinite));
-  return sortAlbumsByLatest(albums.filter(album => favorites.has(Number(album.id)) && (Number(album.latestEpisode?.onlineTime) || 0) > since));
+export function selectUpdatedAlbums(albums, favoriteIds = [], seenAt = 0, readTimes = {}) {
+  const favorites = new Set(favoriteIds.map(Number));
+  return sortAlbumsByLatest(albums.filter(album => {
+    const since = Number(readTimes[album.id] ?? seenAt);
+    return favorites.has(Number(album.id)) && since > 0 && Number(album.latestEpisode?.onlineTime) > since;
+  }));
+}
+
+export function prioritizeCities(episodes, albums, cities, now) {
+  if (!cities.length) return episodes;
+  const today = getBeijingDayKey(now);
+  const preferred = albums.filter(album => cities.includes(album.id))
+    .map(album => album.latestEpisode)
+    .filter(item => item?.audioUrl && getBeijingDayKey(item.onlineTime) === today);
+  const localIds = new Set(preferred.map(item => String(item.id)));
+  const rest = episodes.filter(item => !localIds.has(String(item.id)));
+  return [...preferred, ...rest.filter(item => cities.includes(Number(item.albumId))),
+    ...rest.filter(item => !cities.includes(Number(item.albumId)))];
 }
 
 export function getBeijingDayKey(timestamp = Date.now()) {

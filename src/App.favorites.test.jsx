@@ -140,21 +140,20 @@ describe('desktop favorites collection', () => {
     openFavorites();
 
     const updates = await screen.findByRole('region', { name: '有更新' });
-    const cards = within(updates).getAllByRole('button', { name: /^(NIO 精选|另一张专辑)/ });
-    expect(cards).toHaveLength(1);
-    expect(cards[0]).toHaveAccessibleName('NIO 精选第一集');
+    expect(within(updates).getByText('第一集')).toBeInTheDocument();
+    expect(within(updates).queryByText('第二集')).toBeNull();
   });
 
-  it('clears the update dot after the collection is visited again', async () => {
-    window.localStorage.setItem('nio_favorite_albums_v1', JSON.stringify([1]));
-    window.localStorage.setItem('nio_album_seen_v1', String(Date.now() - 60 * 60 * 1000));
+  it('tracks each subscription separately until explicitly marked read', async () => {
+    window.localStorage.setItem('nio_favorite_albums_v1', JSON.stringify([1, 2]));
+    window.localStorage.setItem('nio_album_seen_v1', String(Date.now() - 3600000));
     render(<App initialCatalog={catalog} />);
-
-    expect(document.querySelector('.nav-update-dot')).not.toBeNull();
-
     openFavorites();
-    await screen.findByRole('region', { name: '有更新' });
-    expect(Number(window.localStorage.getItem('nio_album_seen_v1'))).toBeGreaterThan(Date.now() - 10000);
+    const updates = await screen.findByRole('region', { name: '有更新' });
+    fireEvent.click(within(updates).getByText('第一集'));
+    expect(within(updates).queryByText('第一集')).toBeNull();
+    expect(within(updates).getByText('第二集')).toBeInTheDocument();
+    fireEvent.click(within(updates).getByText('全部标为已读'));
 
     const nav = screen.getByRole('navigation', { name: '主导航' });
     fireEvent.click(within(nav).getByRole('button', { name: '搜索' }));
