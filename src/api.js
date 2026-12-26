@@ -69,38 +69,47 @@ function liveStreamUrl(address) {
 function splitRadioList(items, now) {
   const episodes = [];
   const streams = new Map();
+  const previews = new Map();
   for (const item of items) {
     const episode = mapDaytimeEpisode(item);
-    const replay = Number(item.isReplay) === 1 || item.isReplay === 'true';
-    if (replay || (!item.liveAddress && item.liveState == null && !item.liveStartTime)) {
+    const state = String(item.liveState ?? '').trim().toLowerCase();
+    const replay = Number(item.isReplay) === 1 || item.isReplay === 'true' || state === 'replay';
+    if (!replay && !item.liveAddress && !state && !item.liveStartTime) {
       episodes.push(episode);
       continue;
     }
 
-    const state = String(item.liveState ?? '').trim().toLowerCase();
     const timestamp = Number(item.liveStartTime) || 0;
     const scale = timestamp > 0 && timestamp < 1e12 ? 1000 : 1;
     const start = timestamp * scale;
     const duration = Number(item.liveDuration) * scale;
-    const scheduled = start > 0 && duration > 0;
+    const scheduled = start > 0 && duration > 0 && Number.isFinite(new Date(start + duration).getTime());
+    const id = episode.id ?? `live-${start}-${episode.title}`;
+    const program = { ...episode, id, albumPic: item.audioPic || episode.albumPic };
+    if (replay) {
+      if (episode.audioUrl) episodes.push({ ...program, playbackMode: 'replay' });
+      continue;
+    }
+    if (start > now && Number.isFinite(new Date(start).getTime()) && !['ended', 'finished', 'offline'].includes(state)) {
+      previews.set(String(id), {
+        ...program, playbackMode: 'upcoming', audioUrl: '', start,
+        ...(scheduled && { end: start + duration }),
+      });
+      continue;
+    }
     const outsideWindow = start > now || (scheduled && start + duration <= now);
     const inactive = ['ended', 'finished', 'offline', 'replay', 'upcoming', 'scheduled', 'preview'].includes(state);
     const audioUrl = liveStreamUrl(item.liveAddress);
     // Numeric status codes are not documented. Prefer the stream and its broadcast window.
     if (!inactive && !outsideWindow && (audioUrl || state === 'live' || scheduled)) {
-      const id = episode.id ?? `live-${start}-${episode.title}`;
-      streams.set(String(id), {
-        ...episode,
-        id,
-        albumPic: item.audioPic || episode.albumPic,
-        audioUrl,
-        playbackMode: 'live',
-      });
+      streams.set(String(id), { ...program, audioUrl, playbackMode: 'live' });
     } else if (episode.audioUrl) {
       episodes.push(episode);
     }
   }
-  return { episodes, liveEpisodes: [...streams.values()] };
+  const upcomingEpisodes = [...previews.values()].filter(item => !streams.has(String(item.id)))
+    .sort((a, b) => a.start - b.start);
+  return { episodes, liveEpisodes: [...streams.values()], ...(upcomingEpisodes.length && { upcomingEpisodes }) };
 }
 
 async function requestEpisodes(albumId, page, pageSize, fetchImpl, ascending) {
@@ -224,9 +233,14 @@ export async function getDaytimeEpisodes(fetchImpl = globalThis.fetch) {
       // A short list can still carry a fresh live start or end signal.
       const tooShort = daytimeLastGood?.length >= DAYTIME_SHORT_LIST
         && result.episodes.length < DAYTIME_SHORT_LIST;
-      const value = tooShort ? { ...result, episodes: daytimeLastGood } : result;
+      let value = result;
+      if (tooShort) {
+        const replays = result.episodes.filter(item => item.playbackMode === 'replay');
+        const replayIds = new Set(replays.map(item => String(item.id)));
+        value = { ...result, episodes: [...replays, ...daytimeLastGood.filter(item => !replayIds.has(String(item.id)))] };
+      }
       if (value.episodes.length) daytimeLastGood = value.episodes;
-      if (value.episodes.length || value.liveEpisodes.length) {
+      if (value.episodes.length || value.liveEpisodes.length || value.upcomingEpisodes?.length) {
         daytimeCache = { value, expiresAt };
       }
       return value;

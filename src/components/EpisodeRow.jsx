@@ -2,12 +2,15 @@ import { memo, useContext, useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Bookmark, Clock3, ListPlus, MoreHorizontal, Music2, Volume2 } from 'lucide-react';
 import { EpisodeLibrary, resumePoint } from '../episodeLibrary';
+import { downloadFile } from '../download';
+import { broadcastTime, liveCalendar } from '../liveCalendar';
 import { Artwork } from './Artwork';
 import { formatDate, formatDuration } from '../format';
 
 export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = false, isPlaying = false, progress = 0, action, mainLabel, dateLabel }) {
   const live = episode.playbackMode === 'live';
   const library = useContext(EpisodeLibrary);
+  if (episode.playbackMode === 'upcoming') return <UpcomingRow episode={episode} />;
   const entry = !live && library?.progress[episode.id];
   const previous = resumePoint(entry);
   const percent = active || !previous ? progress : previous / entry.duration * 100;
@@ -21,6 +24,7 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = f
         <span className="episode-copy">
           <span className="episode-title">
             {live ? <span className="live-badge">LIVE</span> : null}
+            {episode.playbackMode === 'replay' && <span className="live-badge replay-badge">回放</span>}
             {active ? <span className="episode-playing-icon" aria-hidden="true">{isPlaying ? <Volume2 size={15} /> : <Music2 size={15} />}</span> : null}
             {episode.title}
           </span>
@@ -44,6 +48,32 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, onPlay, active = f
     </li>
   );
 });
+
+function UpcomingRow({ episode }) {
+  const [message, setMessage] = useState('');
+  const remind = () => {
+    if (episode.start <= Date.now()) {
+      setMessage('已到开播时间，正在等待直播信号');
+      return;
+    }
+    try {
+      const file = new Blob([liveCalendar(episode)], { type: 'text/calendar;charset=utf-8' });
+      downloadFile(file, 'NIO-Radio-' + episode.start + '.ics');
+      setMessage('打开日历文件，添加提醒');
+    } catch { setMessage('日历文件下载失败，请重试'); }
+  };
+  return <li className="episode-row" data-episode-id={episode.id}>
+    <div className="episode-main">
+      <Artwork src={episode.albumPic} alt="" className="episode-art" />
+      <span className="episode-copy">
+        <span className="episode-title">{episode.title}</span>
+        <time className="episode-meta broadcast-time" dateTime={new Date(episode.start).toISOString()}>{broadcastTime(episode.start)}</time>
+        {message && <span role="status" className="episode-meta">{message}</span>}
+      </span>
+    </div>
+    <button type="button" className="text-action calendar-action" aria-label={'提醒我收听 ' + episode.title} onClick={remind}>提醒我</button>
+  </li>;
+}
 
 export function SaveEpisode({ episode, onClose }) {
   const library = useContext(EpisodeLibrary);

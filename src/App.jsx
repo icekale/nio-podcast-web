@@ -86,6 +86,7 @@ export default function App({ initialCatalog = null }) {
   });
   const [daytimeEpisodes, setDaytimeEpisodes] = useState([]);
   const [liveEpisodes, setLiveEpisodes] = useState([]);
+  const [upcomingEpisodes, setUpcomingEpisodes] = useState([]);
   const [liveId, setLiveId] = useState(null);
   const liveEpisode = liveEpisodes.find(episode => episode.id === liveId);
   const [player, setPlayer] = useState(readStoredPlayer);
@@ -287,10 +288,11 @@ export default function App({ initialCatalog = null }) {
     const refresh = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const { episodes, liveEpisodes: streams = [] } = await getDaytimeEpisodes();
+        const { episodes, liveEpisodes: streams = [], upcomingEpisodes: upcoming = [] } = await getDaytimeEpisodes();
         if (disposed) return;
         if (episodes.length) setDaytimeEpisodes(previous => sameEpisodeList(previous, episodes) ? previous : episodes);
         setLiveEpisodes(previous => sameEpisodeList(previous, streams) ? previous : streams);
+        setUpcomingEpisodes(previous => sameEpisodeList(previous, upcoming) ? previous : upcoming);
         setLiveId(id => streams.some(stream => stream.id === id && stream.audioUrl) ? id : null);
       } catch {
         // Keep the current recording list and any stream already playing through a network outage.
@@ -1187,7 +1189,7 @@ export default function App({ initialCatalog = null }) {
         {!hasCatalog ? <div className="full-state">
           {catalogState.loading ? <><div className="loading-dot" /><p>正在准备 NIO Radio…</p></> : <><CircleAlert size={28} /><h1>目录暂时无法加载</h1><p>请检查网络后重试，已缓存的节目仍可继续播放。</p><button type="button" className="primary-button" onClick={retryCatalog}><RotateCcw size={17} />重新加载</button></>}
         </div> : <div key={routeViewKey} className="route-view" data-route-motion={routeMotion}>
-          {route.screen === 'home' ? <HomeScreen favorites={favoriteAlbums} catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
+          {route.screen === 'home' ? <HomeScreen favorites={favoriteAlbums} catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} upcomingEpisodes={upcomingEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
           {route.screen === 'albums' ? <AlbumsScreen catalog={catalog} onBack={goBack} onSearch={openSearch} onOpenAlbum={openAlbum} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'search' ? <SearchScreen episodes={route.episodes} onPlay={startPlayback} catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
           {route.screen === 'favorites' ? <FavoritesScreen readTimes={readTimes} onMarkRead={markRead} onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}

@@ -237,6 +237,12 @@ h1, h2, p { margin: 0; }
   vertical-align: 0.1rem;
 }
 .episode-meta, .queue-copy span { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; margin-top: var(--space-2); color: var(--muted); font-size: 0.78rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.replay-badge { background: var(--teal-dark); }
+.calendar-action { flex: 0 0 auto; }
+.broadcast-time { color: #a24c00; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .broadcast-time { color: #ffbc79; }
+}
 .meta-divider { color: var(--line); }
 .episode-progress-label { color: var(--teal-dark); }
 .episode-row.is-active .episode-title { color: var(--teal-dark); }

@@ -216,6 +216,44 @@ test.describe('app smoke', () => {
     expect(Math.abs(restored.y + restored.height - (844 - 12))).toBeLessThanOrEqual(1);
   });
 
+  test('changes an inline radio preview into a live program and a playable replay', async ({ page }) => {
+    const now = Date.parse('2026-12-26T19:59:30+08:00');
+    await page.clock.install({ time: now });
+    await page.setViewportSize({ width: 320, height: 760 });
+    const program = { audioId: 801, audioName: '年终特别节目', albumPic: '/icon-192.png', audioPic: '/icon-180.png',
+      liveStartTime: now + 30000, liveDuration: 60000, liveAddress: '/live.aac', aacPlayUrl192: '/preview.aac' };
+    const recording = { audioId: 802, audioName: '正常节目', duration: 120000, aacPlayUrl192: '/ordinary.aac' };
+    let phase = 0;
+    await page.route('**/v3/radio/list**', route => route.fulfill({ json: {
+      serverTime: now + phase * 60000,
+      result: [recording, { ...program, liveAddress: 'https://cdn.example/live.aac',
+        ...(phase === 2 && { isReplay: 1, aacPlayUrl192: '/replay.aac' }) }],
+    } }));
+    await page.goto('/');
+    const row = page.locator('[data-episode-id="801"]');
+    await expect(row).toContainText('今天 20:00 开播');
+    await expect(row.locator('img')).toHaveAttribute('src', '/icon-180.png');
+    await expectNoHorizontalOverflow(page);
+    const downloaded = page.waitForEvent('download');
+    await row.getByRole('button', { name: /提醒我/ }).click();
+    const file = await downloaded;
+    expect(file.suggestedFilename()).toMatch(/[.]ics$/);
+    const bytes = [];
+    for await (const chunk of await file.createReadStream()) bytes.push(chunk);
+    expect(Buffer.concat(bytes).toString()).toContain('DTSTART:20261226T120000Z');
+    await expect(page.locator('audio')).not.toHaveAttribute('src', /preview|live/);
+    phase = 1;
+    await page.clock.fastForward(61000);
+    await expect(row).toContainText('LIVE');
+    await expect(row.getByRole('button')).toBeEnabled();
+    await expect(row.locator('img')).toHaveAttribute('src', '/icon-180.png');
+    phase = 2;
+    await page.clock.fastForward(61000);
+    await expect(row).toContainText('回放');
+    await row.getByText('回放').click();
+    await expect(page.locator('audio')).toHaveAttribute('src', '/replay.aac');
+  });
+
   test('exports a local annual report as a PNG on a narrow screen', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 760 });
     await page.addInitScript(() => {

@@ -152,8 +152,26 @@ describe('audio API boundary', () => {
       audioUrl: 'https://cdn.example/radio.m3u8?channel=1', playbackMode: 'live',
     });
     expect(result.episodes.map(item => item.title)).toEqual(['直播回放', '现场回顾']);
-    expect(result.episodes[1].albumPic).toBe(broadcast.albumPic);
+    expect(result.episodes[1].albumPic).toBe(broadcast.audioPic);
+    expect(result.episodes[1].playbackMode).toBe('replay');
+    expect(result.upcomingEpisodes).toMatchObject([{
+      id: 10, playbackMode: 'upcoming', albumPic: broadcast.audioPic, audioUrl: '',
+    }]);
     expect(result.episodes[1].audioUrl).toBe('https://cdn.example/replay.m4a');
+  });
+
+  it('orders previews, drops duplicate broadcasts and avoids playing trailers or replay entries without audio', async () => {
+    const start = Math.floor(Date.now() / 1000) + 1200;
+    const preview = { audioName: '即将开播', liveState: 'scheduled', liveStartTime: start,
+      liveDuration: 1800, aacPlayUrl192: '/preview.aac' };
+    const data = await api.getDaytimeEpisodes(async () => responseFor([
+      { ...preview, audioId: 9, liveStartTime: start + 600 }, preview, preview,
+      { audioName: '尚未提供回放', isReplay: true, liveAddress: 'https://cdn.example/live.m3u8' },
+    ]));
+    expect(data.liveEpisodes).toEqual([]);
+    expect(data.episodes).toEqual([]);
+    expect(data.upcomingEpisodes.map(item => item.start)).toEqual([start * 1000, (start + 600) * 1000]);
+    expect(data.upcomingEpisodes[0].end).toBe((start + 1800) * 1000);
   });
 
   it('uses album artwork for live programs without their own cover', async () => {
@@ -182,7 +200,7 @@ describe('audio API boundary', () => {
       const fetchImpl = vi.fn()
         .mockResolvedValueOnce(responseFor(recordings))
         .mockResolvedValueOnce(responseFor([{ audioId: 99, audioName: '电台直播', liveAddress: 'https://cdn.example/live.aac' }]))
-        .mockResolvedValueOnce(responseFor([{ audioId: 42 }]));
+        .mockResolvedValueOnce(responseFor([{ audioId: 1, isReplay: true, aacPlayUrl128: '/replay.aac' }]));
 
       await api.getDaytimeEpisodes(fetchImpl);
       vi.advanceTimersByTime(60000);
@@ -193,6 +211,7 @@ describe('audio API boundary', () => {
       const after = await api.getDaytimeEpisodes(fetchImpl);
       expect(after.liveEpisodes).toEqual([]);
       expect(after.episodes).toHaveLength(40);
+      expect(after.episodes[0]).toMatchObject({ id: 1, playbackMode: 'replay', audioUrl: '/replay.aac' });
     } finally {
       vi.useRealTimers();
     }

@@ -16,7 +16,7 @@ import { useStored } from '../hooks/useStored';
 
 const cityIds = value => Array.isArray(value) ? value.filter(Number.isInteger) : [];
 
-export const HomeScreen = memo(function HomeScreen({ catalog, favorites = [], daytimeEpisodes = null, liveEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
+export const HomeScreen = memo(function HomeScreen({ catalog, favorites = [], daytimeEpisodes = null, liveEpisodes, upcomingEpisodes, liveId, onPlayLive, onStopLive, playbackStatus = 'idle', positionSeconds = null, player, stale, refreshing = false, catalogError = null, updatesCount = 0, onRetry, onPlay, onPlayAll, onResume, onTogglePlayback, onOpenAlbums, onOpenFavorites }) {
   const library = useContext(EpisodeLibrary);
   const [preferences, setPreferences] = useStored('nio_radio_v1', radioPreferences);
   const personal = preferences.enabled;
@@ -58,11 +58,12 @@ export const HomeScreen = memo(function HomeScreen({ catalog, favorites = [], da
   }, [catalog.albums, daytimeEpisodes, today, personal, cities, favorites, preferences, library?.progress, library?.speed]);
   const { recordings, episodes } = useMemo(() => {
     const ordered = personal ? selection.episodes : prioritizeCities(selection.episodes, catalog.albums, cities, today);
-    if (!liveEpisodes?.length) return { recordings: ordered, episodes: ordered };
-    const liveIds = new Set(liveEpisodes.map(episode => String(episode.id)));
+    if (!liveEpisodes?.length && !upcomingEpisodes?.length) return { recordings: ordered, episodes: ordered };
+    const broadcasts = [...(liveEpisodes || []), ...(upcomingEpisodes || [])];
+    const liveIds = new Set(broadcasts.map(episode => String(episode.id)));
     const recordings = ordered.filter(episode => !liveIds.has(String(episode.id)));
-    return { recordings, episodes: [...liveEpisodes, ...recordings] };
-  }, [personal, selection.episodes, liveEpisodes, catalog.albums, cities, today]);
+    return { recordings, episodes: [...broadcasts, ...recordings] };
+  }, [personal, selection.episodes, liveEpisodes, upcomingEpisodes, catalog.albums, cities, today]);
   const recommendation = recordings[0];
   const liveActive = liveId != null;
   const loading = playbackStatus === 'loading' || playbackStatus === 'buffering';
