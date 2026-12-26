@@ -1,14 +1,16 @@
 import { memo, useContext, useMemo } from 'react';
 import { ArrowLeft, Heart } from 'lucide-react';
+import { useEpisodeIndex } from '../hooks/useEpisodeIndex';
 import { EpisodeLibrary } from '../episodeLibrary';
 import { EpisodeRow } from '../components/EpisodeRow';
 import { AlbumResults } from '../components/AlbumResults';
 import { CatalogNotice } from '../components/CatalogNotice';
 
-export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, onMarkRead, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
+export const FavoritesScreen = memo(function FavoritesScreen({ catalog, readTimes, onPlay, onMarkRead, favoriteIds, updatedAlbums = [], onToggleFavorite, onOpenAlbum, onBack, onBrowse, stale = false, refreshing = false, catalogError = null, onRetry }) {
   const library = useContext(EpisodeLibrary);
   const saved = library?.favorites ?? [];
-  const updates = updatedAlbums.map(album => album.latestEpisode);
+  const { items, error, retry } = useEpisodeIndex(updatedAlbums, readTimes);
+  const updates = items ?? updatedAlbums.map(album => album.latestEpisode);
   const unplayed = updates.filter(episode => episode.audioUrl && !library?.progress[episode.id]?.done);
   const favorites = useMemo(() => {
     const byId = new Map(catalog.albums.map(album => [Number(album.id), album]));
@@ -30,13 +32,14 @@ export const FavoritesScreen = memo(function FavoritesScreen({ catalog, onPlay, 
         </section>}
         {updatedAlbums.length ? (
           <section className="favorites-updates" aria-labelledby="favorites-updates-title">
-            <div className="section-heading-row"><h2 id="favorites-updates-title">有更新</h2><span className="section-count">{updatedAlbums.length}</span></div>
+            <div className="section-heading-row"><h2 id="favorites-updates-title">有更新</h2><span className="section-count">{updates.length}</span></div>
             <div className="list-tools">
               <button type="button" className="secondary-button" disabled={!unplayed.length} onClick={() => onPlay(unplayed[0], unplayed)}>播放未听节目</button>
               <button type="button" className="text-action" onClick={() => onMarkRead(updatedAlbums)}>全部标为已读</button>
             </div>
-            <ul className="episode-list">{updatedAlbums.map(album => <EpisodeRow key={album.id} episode={album.latestEpisode}
-              onPlay={item => { onPlay(item, updates); onMarkRead([album]); }} />)}</ul>
+            {error && <button type="button" className="text-action" onClick={retry}>仅显示各专辑最新一期，重试加载全部更新</button>}
+            <ul className="episode-list">{updates.map(item => <EpisodeRow key={item.id} episode={item}
+              onPlay={episode => { onPlay(episode, updates); onMarkRead(updatedAlbums.filter(album => album.id === episode.albumId)); }} />)}</ul>
           </section>
         ) : null}
         {favorites.length ? <AlbumResults albums={favorites} resetKey="favorites" onOpenAlbum={onOpenAlbum} grid favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} /> : (

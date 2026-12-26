@@ -10,11 +10,16 @@ export function parseHash(url = currentPath()) {
   const query = new URLSearchParams(raw.split('?')[1] || '');
   const queueOpen = query.get('queue') === '1';
   const episodeId = query.get('ep') ? Number(query.get('ep')) || null : null;
-  if (path === '/search') return { screen: 'search', albumId: null, episodeId: null, queueOpen, searchQuery: query.get('q') || '' };
+  const episodes = query.get('type') === 'episodes';
+  if (path === '/search') return { ...(episodes && { episodes }), screen: 'search', albumId: null, episodeId: null, queueOpen, searchQuery: query.get('q') || '' };
   if (path === '/albums') return { screen: 'albums', albumId: null, episodeId: null, queueOpen };
   if (path === '/favorites') return { screen: 'favorites', albumId: null, episodeId: null, queueOpen };
   const album = path.match(/^\/album\/(\d+)$/);
-  if (album) return { screen: 'album', albumId: Number(album[1]), episodeId, queueOpen };
+  if (album) {
+    const startSeconds = Number(query.get('t'));
+    const timed = episodeId && Number.isSafeInteger(startSeconds) && startSeconds > 0;
+    return { screen: 'album', albumId: Number(album[1]), episodeId, queueOpen, ...(timed && { startSeconds }) };
+  }
   return { screen: 'home', albumId: null, episodeId: null, queueOpen };
 }
 

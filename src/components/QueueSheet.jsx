@@ -4,7 +4,7 @@ import { getEpisodes } from '../api';
 import { Artwork } from './Artwork';
 import { EpisodeLibrary, SPEEDS } from '../episodeLibrary';
 import { EpisodeRow, SaveEpisode } from './EpisodeRow';
-import { formatDuration } from '../format';
+import { formatClock, formatDuration } from '../format';
 import { useVisibleAlbums } from '../hooks/useVisibleAlbums';
 import { lockBodyScroll } from '../iosSupport';
 import { SLEEP_OPTIONS } from '../playbackPrefs';
@@ -193,7 +193,7 @@ function LaterQueueRow({ episode, index, count, onPlay, onRemove, onMove, menuOp
   );
 }
 
-export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpisodeId, laterEpisodes, activeTab, setActiveTab, isClosing, onExited, onClose, onPlay, onPlayLater, onPlayNext, onRemove, catalog, onAddLater, onRemoveLater, onMoveLater, sleepTimer, onSetSleepTimer, allowEpisodeEnd = true, onShareEpisode }) {
+export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpisodeId, laterEpisodes, activeTab, setActiveTab, isClosing, onExited, onClose, onPlay, onPlayLater, onPlayNext, onRemove, catalog, onAddLater, onRemoveLater, onMoveLater, sleepTimer, onSetSleepTimer, allowEpisodeEnd = true, positionSeconds = 0, onShareEpisode }) {
   const [sleepOpen, setSleepOpen] = useState(false);
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
@@ -293,6 +293,15 @@ export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpis
     window.requestAnimationFrame(() => tabRefs.current.get(nextTab)?.focus());
   };
 
+  const handleShare = async (episode, seconds) => {
+    setActionsFor(null);
+    const result = await onShareEpisode(episode, seconds);
+    if (result !== 'copied' && result !== 'none') return;
+    window.clearTimeout(noticeTimer.current);
+    setNotice(result === 'copied' ? '已复制分享链接' : '分享失败，请重试');
+    noticeTimer.current = window.setTimeout(() => setNotice(''), 2400);
+  };
+
   const handleAddLater = episode => {
     const result = onAddLater(episode);
     setNotice(result.reason === 'limit'
@@ -333,7 +342,12 @@ export const QueueSheet = memo(function QueueSheet({ queue, history, currentEpis
             return <li key={`${episode.id}-${index}`} style={{ '--i': Math.min(index, 8) }} className={`queue-row${active ? ' is-current' : ''}${actionsFor === episode.id ? ' is-menu-open' : ''}`}>
               <button type="button" className="queue-row-main" aria-label={activeTab === 'later' ? episode.title : undefined} onClick={() => (activeTab === 'later' ? onPlayLater(episode) : onPlay(episode))}><Artwork src={episode.albumPic} darkSrc={episode.albumPicDark} alt="" className="queue-art" /><span className="queue-copy"><strong>{episode.title}</strong><span>{episode.albumName || 'NIO Radio'} <span aria-hidden="true">·</span> {formatDuration(episode.duration)}{entry?.done ? ' · 已听完' : entry?.duration ? ' · 已听' + Math.min(99, Math.round(entry.position * 100 / entry.duration)) + '%' : ''}</span></span>{active ? <span className="queue-playing" aria-label="正在播放"><Music2 size={18} /></span> : null}</button>
               {activeTab === 'queue' ? <div className="queue-actions"><button type="button" className="icon-button" aria-label={`管理 ${episode.title}`} aria-expanded={actionsFor === episode.id} aria-haspopup="menu" aria-controls={`queue-menu-${episode.id}`} onClick={() => setActionsFor(actionsFor === episode.id ? null : episode.id)}><MoreHorizontal size={20} /></button>{actionsFor === episode.id ? <div id={`queue-menu-${episode.id}`} className="row-action-menu" role="menu"><button type="button" role="menuitem" onClick={() => { onPlayNext(episode); setActionsFor(null); }}><ListPlus size={16} />下一首播放</button>
-                <SaveEpisode episode={episode} onClose={() => setActionsFor(null)} />{Number(episode.albumId) ? <button type="button" role="menuitem" onClick={async () => { setActionsFor(null); const result = await onShareEpisode(episode); if (result === 'copied') { window.clearTimeout(noticeTimer.current); setNotice('已复制分享链接'); noticeTimer.current = window.setTimeout(() => setNotice(''), 2400); } }}><Share2 size={16} />分享</button> : null}<button type="button" role="menuitem" onClick={() => { onRemove(episode.id); setActionsFor(null); }}><Trash2 size={16} />移出列表</button></div> : null}</div> : null}
+                <SaveEpisode episode={episode} onClose={() => setActionsFor(null)} />
+                {Number(episode.albumId) ? <>
+                  <button type="button" role="menuitem" onClick={() => handleShare(episode)}><Share2 size={16} />分享</button>
+                  {active && positionSeconds >= 1 && <button type="button" role="menuitem" onClick={() => handleShare(episode, positionSeconds)}><Share2 size={16} />分享 {formatClock(positionSeconds)}</button>}
+                </> : null}
+                <button type="button" role="menuitem" onClick={() => { onRemove(episode.id); setActionsFor(null); }}><Trash2 size={16} />移出列表</button></div> : null}</div> : null}
             </li>;
           })}</ul> : <div className="queue-empty"><Music2 size={28} /><p>{activeTab === 'queue' ? '播放列表是空的' : activeTab === 'history' ? (unfinished ? '没有未听完的节目' : '还没有听过的节目') : '稍后播放是空的'}</p><span>选择一个节目后，它会出现在这里</span></div>}
         </div>

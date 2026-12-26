@@ -6,6 +6,8 @@ export function sameRoute(previous, next) {
   return previous.screen === next.screen
     && previous.albumId === next.albumId
     && previous.episodeId === next.episodeId
+    && previous.startSeconds === next.startSeconds
+    && previous.episodes === next.episodes
     && previous.searchQuery === next.searchQuery
     && previous.queueOpen === next.queueOpen;
 }
@@ -17,4 +19,3 @@ export function routeMotionFor(previous, next) {
   if (previous.screen === 'album' && next.screen !== 'album') return 'back';
   return 'none';
 }
-

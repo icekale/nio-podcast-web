@@ -1,12 +1,14 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, CircleAlert, RotateCcw } from 'lucide-react';
+import { lookupEpisode } from '../episodeIndex';
+import { formatClock } from '../format';
 import { getEpisodes } from '../api';
 import { Artwork } from '../components/Artwork';
 import { EpisodeRow, LaterEpisodeAction } from '../components/EpisodeRow';
 
 const MAX_DEEP_LINK_AUTO_PAGES = 10;
 
-export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack, onPlay, onAddLater, onEpisodesRendered, currentEpisodeId = null, isPlaying = false, positionSeconds = 0, durationSeconds = 0 }) {
+export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, startSeconds, onBack, onPlay, onAddLater, onEpisodesRendered, currentEpisodeId = null, isPlaying = false, positionSeconds = 0, durationSeconds = 0 }) {
   const [ascending, setAscending] = useState(false);
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,9 +50,21 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
     onEpisodesRendered?.();
   }, [album.id, episodes.length, onEpisodesRendered]);
 
+  const [indexed, setIndexed] = useState(null);
+  const inPage = episodes.find(item => String(item.id) === String(episodeId));
+  const target = inPage ?? (indexed?.id === episodeId && indexed.albumId === album.id ? indexed : null);
+  useEffect(() => {
+    if (!startSeconds || inPage) return;
+    let active = true;
+    lookupEpisode(album, episodeId).then(item => {
+      if (active) setIndexed(item);
+    }).catch(() => { if (active) setIndexed(null); });
+    return () => { active = false; };
+  }, [album, episodeId, inPage, startSeconds]);
+
   // ponytail: bound automatic deep-link lookup to 10 pages; older links can continue manually.
   useEffect(() => {
-    if (!episodeId || !episodes.length) return undefined;
+    if (startSeconds || !episodeId || !episodes.length) return undefined;
     const target = episodes.some(episode => String(episode.id) === String(episodeId));
     if (!target) {
       if (hasMore && !loading && !error && page < MAX_DEEP_LINK_AUTO_PAGES) loadPage(page + 1);
@@ -63,7 +77,7 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
       window.setTimeout(() => row?.classList.remove('is-target'), 1600);
     }, 100);
     return () => window.clearTimeout(timer);
-  }, [episodeId, episodes, error, hasMore, loadPage, loading, page]);
+  }, [startSeconds, episodeId, episodes, error, hasMore, loadPage, loading, page]);
 
   return (
     <div className="screen album-screen">
@@ -77,6 +91,12 @@ export const AlbumScreen = memo(function AlbumScreen({ album, episodeId, onBack,
       </header>
       <section className="album-content" aria-labelledby="album-episodes-title">
         <div className="album-intro"><Artwork src={album.imageUrl} darkSrc={album.imageUrlDark} alt="" className="album-hero-art" /><div><h2 id="album-episodes-title">节目列表</h2><p>{album.description || 'NIO Radio 精选内容'}</p></div></div>
+        {startSeconds && target && <div className="shared-start">
+          <strong>{target.title}</strong>
+          {target.duration > 0 && startSeconds >= target.duration / 1000
+            ? <span>分享时间已超出节目时长</span>
+            : <button type="button" className="secondary-button" onClick={() => onPlay(target, [target], startSeconds)}>从 {formatClock(startSeconds)} 播放</button>}
+        </div>}
         <div className="list-tools">
           <select className="compact-select" aria-label="节目排序" value={ascending ? 'asc' : 'desc'} onChange={e => setAscending(e.target.value === 'asc')}>
             <option value="desc">倒序 · 最新在前</option>

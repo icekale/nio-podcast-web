@@ -1,4 +1,4 @@
-import { memo, useContext, useEffect, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Bookmark, Clock3, ListPlus, MoreHorizontal, Music2, Volume2 } from 'lucide-react';
 import { EpisodeLibrary, resumePoint } from '../episodeLibrary';
@@ -58,7 +58,7 @@ export function LaterEpisodeAction({ episode, onAdd }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const triggerRef = useRef(null);
-  const menuId = `episode-menu-${episode.id}`;
+  const menuId = useId();
 
   useEffect(() => {
     if (!notice) return undefined;

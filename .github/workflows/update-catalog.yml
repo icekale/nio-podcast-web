@@ -75,11 +75,12 @@ jobs:
             echo "Catalog generation failed (attempt ${attempts}); retrying in $((attempts * 20))s..." >&2
             sleep "$((attempts * 20))"
           done
+          node scripts/index-episodes.mjs
 
       - name: Check for catalog changes
         id: changes
         run: |
-          if git diff --quiet -- public/data/albums.json; then
+          if git diff --quiet -- public/data/albums.json public/data/episodes; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Catalog unchanged; skipping commit and deployment."
           else
@@ -114,7 +115,7 @@ jobs:
       - name: Commit catalog state
         if: steps.changes.outputs.changed == 'true'
         run: |
-          git add public/data/albums.json
+          git add public/data/albums.json public/data/episodes
           git commit -m "chore: update podcast catalog"
           git pull --rebase origin main
           git push origin HEAD:main

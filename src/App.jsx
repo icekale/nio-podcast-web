@@ -752,10 +752,12 @@ export default function App({ initialCatalog = null }) {
     else if (route.screen !== 'home') go('/', { replace: true });
   }, [closeQueue, go, route]);
   const openAlbums = useCallback(() => go('/albums'), [go]);
-  const updateSearchQuery = useCallback(query => {
+  const updateSearchQuery = useCallback((query, episodes) => {
     const raw = currentPath();
     const [path, queryString = ''] = raw.split('?');
     const params = new URLSearchParams(queryString);
+    if (episodes === true) params.set('type', 'episodes');
+    if (episodes === false) params.delete('type');
     if (query) params.set('q', query);
     else params.delete('q');
     const serialized = params.toString();
@@ -789,13 +791,13 @@ export default function App({ initialCatalog = null }) {
     announce(`正在播放直播：${episode.title}`);
   }, [announce, changePlaybackStatus, liveId, stopLive, updatePlayer]);
 
-  const startPlayback = useCallback((episode, visibleQueue = null) => {
+  const startPlayback = useCallback((episode, visibleQueue = null, offset = null) => {
     if (!episode) return;
     const current = playerRef.current;
     const same = current.currentEpisode?.id === episode.id;
     remember(current);
     const saved = progress[episode.id];
-    const position = same && !audioRef.current?.ended ? current.positionSeconds : resumePoint(saved);
+    const position = offset ?? (same && !audioRef.current?.ended ? current.positionSeconds : resumePoint(saved));
     const duration = (same && current.durationSeconds) || saved?.duration || Number(episode.duration) / 1000 || 0;
     setLiveId(null);
     if (isLoopingEpisode(episode) && sleepTimerRef.current?.mode === 'episode-end') setSleepTimer(null);
@@ -1043,9 +1045,10 @@ export default function App({ initialCatalog = null }) {
     setSleepTimer({ mode: 'minutes', minutes, deadline: sleepDeadline(minutes) });
   }, []);
 
-  const shareEpisode = useCallback(async episode => {
+  const shareEpisode = useCallback(async (episode, seconds = 0) => {
     if (!episode || !Number(episode.albumId)) return 'none';
-    const url = `${window.location.origin}/album/${episode.albumId}?ep=${episode.id}`;
+    const time = seconds >= 1 ? '&t=' + Math.floor(seconds) : '';
+    const url = `${window.location.origin}/album/${episode.albumId}?ep=${episode.id}${time}`;
     const text = `${episode.title} · ${episode.albumName || 'NIO Radio'}`;
     if (navigator.share) {
       try { await navigator.share({ title: text, text, url }); return 'shared'; } catch { return 'cancelled'; }
@@ -1184,15 +1187,15 @@ export default function App({ initialCatalog = null }) {
         </div> : <div key={routeViewKey} className="route-view" data-route-motion={routeMotion}>
           {route.screen === 'home' ? <HomeScreen catalog={catalog} daytimeEpisodes={daytimeEpisodes} liveEpisodes={liveEpisodes} liveId={liveId} onPlayLive={playLive} onStopLive={stopLive} playbackStatus={playbackStatus} positionSeconds={progressPosition} player={player} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} onPlay={startPlayback} onPlayAll={playAll} onResume={resumePlayback} onTogglePlayback={togglePlayback} onOpenAlbums={openAlbums} onOpenFavorites={openFavorites} updatesCount={updatedAlbums.length} /> : null}
           {route.screen === 'albums' ? <AlbumsScreen catalog={catalog} onBack={goBack} onSearch={openSearch} onOpenAlbum={openAlbum} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'search' ? <SearchScreen catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'favorites' ? <FavoritesScreen onMarkRead={markRead} onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
-          {route.screen === 'album' && currentAlbum ? <AlbumScreen album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} onEpisodesRendered={handleAlbumEpisodesRendered} currentEpisodeId={liveId != null ? null : player.currentEpisode?.id} isPlaying={isPlaying && liveId == null} positionSeconds={progressPosition} durationSeconds={player.durationSeconds} /> : null}
+          {route.screen === 'search' ? <SearchScreen episodes={route.episodes} onPlay={startPlayback} catalog={catalog} searchQuery={route.searchQuery} onBack={goBack} onQueryChange={updateSearchQuery} onOpenAlbum={openAlbum} pinnedFirst={desktopLayout} favoriteIds={favoriteAlbums} onToggleFavorite={toggleAlbumFavorite} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
+          {route.screen === 'favorites' ? <FavoritesScreen readTimes={readTimes} onMarkRead={markRead} onPlay={startPlayback} catalog={catalog} favoriteIds={favoriteAlbums} updatedAlbums={updatedAlbums} onToggleFavorite={toggleAlbumFavorite} onOpenAlbum={openAlbum} onBack={goBack} onBrowse={openSearch} stale={catalogState.stale} refreshing={catalogState.loading} catalogError={catalogState.error} onRetry={retryCatalog} /> : null}
+          {route.screen === 'album' && currentAlbum ? <AlbumScreen startSeconds={route.startSeconds} album={currentAlbum} episodeId={route.episodeId} onBack={goBack} onPlay={startPlayback} onAddLater={addToLater} onEpisodesRendered={handleAlbumEpisodesRendered} currentEpisodeId={liveId != null ? null : player.currentEpisode?.id} isPlaying={isPlaying && liveId == null} positionSeconds={progressPosition} durationSeconds={player.durationSeconds} /> : null}
           {route.screen === 'album' && !currentAlbum ? <div className="full-state"><h1>专辑不存在</h1><button type="button" className="secondary-button" onClick={() => go('/')}>返回首页</button></div> : null}
         </div>}
       </div>
       <audio ref={audioRef} loop={loopingCurrentEpisode} playsInline preload="metadata" onLoadedMetadata={handleLoadedMetadata} onTimeUpdate={handleTimeUpdate} onPlay={handlePlay} onPause={handlePause} onPlaying={handlePlaying} onWaiting={handleBuffering} onStalled={handleBuffering} onCanPlay={handleCanPlay} onError={handleError} onEnded={handleEnded} />
       {liveEpisode ? <LivePlayer key={liveEpisode.id} episode={liveEpisode} onStop={stopLive} inert={backgroundInert} /> : miniPlayer}
-      {queuePresent ? <QueueSheet queue={player.queue} history={player.history} currentEpisodeId={player.currentEpisode?.id} laterEpisodes={laterEpisodes} activeTab={queueTab} setActiveTab={setQueueTab} isClosing={queueClosing} onExited={handleQueueExited} onClose={closeQueue} onPlay={playQueueEpisode} onPlayLater={playLaterEpisode} onPlayNext={playNextEpisode} onRemove={removeQueueEpisode} catalog={catalog} onAddLater={addToLater} onRemoveLater={removeFromLater} onMoveLater={moveFromLater} sleepTimer={sleepTimer} onSetSleepTimer={setSleepMode} allowEpisodeEnd={!loopingCurrentEpisode} onShareEpisode={shareEpisode} /> : null}
+      {queuePresent ? <QueueSheet queue={player.queue} history={player.history} currentEpisodeId={player.currentEpisode?.id} laterEpisodes={laterEpisodes} activeTab={queueTab} setActiveTab={setQueueTab} isClosing={queueClosing} onExited={handleQueueExited} onClose={closeQueue} onPlay={playQueueEpisode} onPlayLater={playLaterEpisode} onPlayNext={playNextEpisode} onRemove={removeQueueEpisode} catalog={catalog} onAddLater={addToLater} onRemoveLater={removeFromLater} onMoveLater={moveFromLater} sleepTimer={sleepTimer} onSetSleepTimer={setSleepMode} allowEpisodeEnd={!loopingCurrentEpisode} positionSeconds={progressPosition} onShareEpisode={shareEpisode} /> : null}
     </main>
     </EpisodeLibrary.Provider>
   );
