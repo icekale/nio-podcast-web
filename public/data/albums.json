@@ -1,5 +1,5 @@
 {
-  "generatedAt": 1798823238378,
+  "generatedAt": 1798861126827,
   "albums": [
     {
       "id": 5,
@@ -42,6 +42,26 @@
       "category": "audio"
     },
     {
+      "id": 18,
+      "name": "塞萌不塞车",
+      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+      "host": "NIO Radio",
+      "episodeCount": 2415,
+      "latestEpisode": {
+        "id": 1100984,
+        "title": "2026华语年度歌曲 Vol.1",
+        "albumId": 18,
+        "albumName": "塞萌不塞车",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
+        "host": "NIO Radio",
+        "duration": 1329000,
+        "onlineTime": 1798819200000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2027/01/02/aPF1AyFssdXdf43A_AAC_192_1.m4a"
+      },
+      "category": "audio"
+    },
+    {
       "id": 22,
       "name": "蔚来牛人 · 咖啡旅神",
       "description": "上海车主@咖啡旅神，带你领略咖啡与美好生活",
@@ -60,6 +80,26 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2027/01/02/gx9WsQwmGnyS0oFw_AAC_192_1.m4a"
       },
       "category": "car"
+    },
+    {
+      "id": 306,
+      "name": "华语乐动听",
+      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
+      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+      "host": "NIO Radio",
+      "episodeCount": 1485,
+      "latestEpisode": {
+        "id": 1100985,
+        "title": "新年爱自由",
+        "albumId": 306,
+        "albumName": "华语乐动听",
+        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
+        "host": "NIO Radio",
+        "duration": 1871000,
+        "onlineTime": 1798819200000,
+        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2027/01/02/H3YaiH3Zq7AYDpJr_AAC_192_1.m4a"
+      },
+      "category": "audio"
     },
     {
       "id": 547,
@@ -342,26 +382,6 @@
       "category": "car"
     },
     {
-      "id": 18,
-      "name": "塞萌不塞车",
-      "description": "一个酷DJ陪你路上的活力时间。听塞萌，不塞车！",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-      "host": "NIO Radio",
-      "episodeCount": 2414,
-      "latestEpisode": {
-        "id": 1100970,
-        "title": "2026 Spotify Top 10 Vol.2",
-        "albumId": 18,
-        "albumName": "塞萌不塞车",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/ezZeRfRCsmmX8XEtI56l9/uhM3gp76pD3jiWV0_xJK2",
-        "host": "NIO Radio",
-        "duration": 1098000,
-        "onlineTime": 1798732800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2027/01/01/rsfMmJxDCEdw4age_AAC_192_1.m4a"
-      },
-      "category": "audio"
-    },
-    {
       "id": 30,
       "name": "前方加速度",
       "description": "用最欢乐的方式开启每一天，「前方加速度」用最新鲜的新闻段子活跃每一段上班路，解读每日的新闻热点",
@@ -620,26 +640,6 @@
         "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/31/pFM6mXF0G0aLFmo3_AAC_192_1.m4a"
       },
       "category": "car"
-    },
-    {
-      "id": 306,
-      "name": "华语乐动听",
-      "description": "当旋律响起，那些你曾热爱的都会回来！这里是，华语乐动听。",
-      "imageUrl": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-      "host": "NIO Radio",
-      "episodeCount": 1484,
-      "latestEpisode": {
-        "id": 1100938,
-        "title": "大声说，新年好",
-        "albumId": 306,
-        "albumName": "华语乐动听",
-        "albumPic": "https://cdn-udp-public.nio.com/nio-muses-admin/OkffX5SVS5TVXIS-xySZC/0xbqmnFlryD9MG1k_jtFB",
-        "host": "NIO Radio",
-        "duration": 1831000,
-        "onlineTime": 1798732800000,
-        "audioUrl": "https://cdn-new-muses.nio.com/nio-radio/2026/12/31/AUhb4nUZg1PGUKg1_AAC_192_1.m4a"
-      },
-      "category": "audio"
     },
     {
       "id": 311,
